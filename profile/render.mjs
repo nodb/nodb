@@ -25,8 +25,8 @@ const sq = (x, y, s, fill, r = s * .18, extra = "") => `<rect x="${n1(x)}" y="${
 const pop = (delay, body, cls) => cls === "w" || cls === "o" ? `<g class="${cls}" style="animation-delay:${delay.toFixed(2)}s">${body}</g>` : body;
 // highlight wave: everything stays visible, a light passes over squares and letters and they return to their own colour
 const REST = 8, blend = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
-const WAVE_CSS = `.g{animation:g ${REST}s ease-in-out infinite both}.k{fill:none;stroke-width:3;animation:k ${REST}s ease-in-out infinite both}
-@keyframes g{0%,15%,100%{fill:var(--b)}6%{fill:var(--g)}}@keyframes k{0%,15%,100%{stroke:var(--b)}6%{stroke:var(--g)}}`;
+const WAVE_CSS = `.g{animation:g ${REST}s ease-in-out infinite both}
+@keyframes g{0%,15%,100%{fill:var(--b)}6%{fill:var(--g)}}`;
 function wave(body, c, w, h, { delay = (x, y) => (x + y * 1.2) / (w + h * 1.2) * 2.4, glow = () => c.accent, still = () => false } = {}) {
   const dark = c === cfg.colors.dark, light = dark ? "#ffffff" : "#000000";
   const at = t => `animation-delay:${t.toFixed(2)}s`;
@@ -137,25 +137,32 @@ const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.
   const ty = 31 + 9 * G + 47;
   return HEADER_CSS + empty + out + base + nz + word + pop(.2, text(X, ty, cfg.role, 24, c.text, { bold: 1 }), "o") + pop(.4, sq(X, ty + 23, 10, c.accent, 2) + text(X + 20, ty + 33, cfg.location, 17, c.dim), "o");
 });
-// 2 about: like git log --graph. Newest on top; each branch grows upwards from its commit on the main line; the light runs from the top left like on every other card
+// 2 about: like git log --graph. Newest on top; each branch grows upwards from its commit on the main line
 const log = cfg.about.flatMap((b, g) => [...b.items.map(([t, d], n) => ({ g, t, d, n })), { g, t: b.title, d: b.date, main: b.label }]);
 const aboutH = 100 + (log.length - 1) * 46 + 42;
 const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(b => `${b.date} ${b.title} (${b.items.map(i => `${i[1]} ${i[0]}`).join(", ")})`).join("; "), c => {
   const Y = i => 100 + i * 46, MX = 57, BX = 99, col = g => c.branches[g % c.branches.length];
-  const seg = (d, color, x, y) => `<path class="k" d="${d}" stroke="${color}" style="--b:${color};--g:${blend(color, "#ffffff", .7)};animation-delay:${((x + y * 1.2) / (1280 + aboutH * 1.2) * 2.4).toFixed(2)}s"/>`;
-  const vertical = (x, top, bottom, color) => { let o = ""; for (let y = top; y < bottom; y += 23) o += seg(`M${x} ${y}V${Math.min(bottom, y + 23.6)}`, color, x, y); return `<path d="M${x} ${top}V${bottom}" stroke="${color}" stroke-width="3"/>` + o; };
+  // the graph climbs from the first entry to the latest one, again and again; a faint copy underneath keeps its shape
+  const STEP = .26, from = i => (log.length - 1 - i) * STEP; // seconds per row, bottom to top
+  const seg = (d, color, t) => `<path class="t" pathLength="1" d="${d}" stroke="${color}" style="animation-delay:${t.toFixed(2)}s"/>`;
+  const climb = (x, a, b, color) => { let o = ""; for (let i = a; i > b; i--) o += seg(`M${x} ${Y(i)}V${Y(i - 1) - .6}`, color, from(i)); return o; };
+  const faint = (d, color) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="3" opacity=".22"/>`;
+  const dot = (i, x, size, fill, stroke = "") => { const a = `x="${x - size / 2}" y="${Y(i) - size / 2}" width="${size}" height="${size}" rx="${size / 4.3}"`;
+    return `<rect class="b" ${a} fill="${c.card}"/><rect class="b" ${a} fill="${fill}"${stroke} opacity=".3"/><rect class="m" ${a} fill="${fill}"${stroke} style="animation-delay:${from(i).toFixed(2)}s"/>`; };
   let lines = "", o = "";
   const mains = log.flatMap((r, i) => r.main ? [i] : []);
-  mains.forEach((i, g) => { if (g < mains.length - 1) lines += vertical(MX, Y(i), Y(mains[g + 1]), c.accent);
-    const first = i - 1, last = i - cfg.about[g].items.length;
-    if (last <= first) lines += vertical(BX, Y(last), Y(first), col(g)) + seg(`M${BX} ${Y(first)}C${BX} ${Y(first) + 34} ${MX} ${Y(i) - 30} ${MX} ${Y(i)}`, col(g), BX, Y(first)); });
+  mains.forEach((i, g) => { if (g < mains.length - 1) lines += faint(`M${MX} ${Y(mains[g + 1])}V${Y(i)}`, c.accent) + climb(MX, mains[g + 1], i, c.accent);
+    const first = i - 1, last = i - cfg.about[g].items.length, curve = `M${MX} ${Y(i)}C${MX} ${Y(i) - 30} ${BX} ${Y(first) + 34} ${BX} ${Y(first)}`;
+    if (last <= first) lines += faint(`${curve}V${Y(last)}`, col(g)) + seg(curve, col(g), from(i)) + climb(BX, first, last, col(g)); });
   log.forEach(({ g, t, d, n, main }, i) => {
     const y = Y(i) + 7, hash = createHash("sha1").update(t).digest("hex").slice(0, 7); let x = 134, l = text(x, y, hash, 18, c.dim); x += width(hash, 18) + 14;
     if (main) { l += text(x, y, `(${main})`, 18.5, col(g), { bold: 1 }); x += width(`(${main})`, 18.5) + 12; }
-    const node = main ? sq(MX - 9, Y(i) - 9, 18, c.accent, 4) : `<rect x="${BX - 7}" y="${Y(i) - 7}" width="14" height="14" rx="3.5" fill="${i ? col(g) : c.card}" stroke="${col(g)}" stroke-width="3"/>`;
+    const node = main ? dot(i, MX, 18, c.accent) : dot(i, BX, 14, i ? col(g) : c.card, ` stroke="${col(g)}" stroke-width="3"`);
     o += pop(0, node + l + text(x, y, t, main ? 20.5 : 19.5, c.text, { bold: main }) + text(1236, y, d, 17, main ? c.text : c.dim, { end: 1 }), "l");
   });
-  return head(c, "about", "git log --graph --all") + lines + o;
+  return `<style>.t{fill:none;stroke-width:3;stroke-dasharray:1 2;animation:t ${REST}s linear infinite both}.m{transform-box:fill-box;transform-origin:center;animation:m ${REST}s ease-out infinite both}
+@keyframes t{0%{stroke-dashoffset:1;opacity:1}${n1(STEP / REST * 100)}%,80%{stroke-dashoffset:0;opacity:1}88%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1;opacity:0}}
+@keyframes m{0%{opacity:0;transform:scale(.4)}3%{opacity:1;transform:scale(1.25)}6%,80%{opacity:1;transform:none}88%,100%{opacity:0;transform:none}}</style>` + head(c, "about", "git log --graph --all") + lines + o;
 }, c => ({ glow: (x, y) => y < 60 ? c.accent : c.branches[log[Math.min(log.length - 1, Math.max(0, Math.round((y - 107) / 46)))].g % c.branches.length] }));
 // 3 stack
 const rows = Math.ceil(cfg.stack.length / 8);
