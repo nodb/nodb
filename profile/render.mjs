@@ -69,7 +69,7 @@ const FACE = 56;
 const { data: px } = await sharp(readFileSync(at("./avatar.png"))).ensureAlpha().resize(FACE, FACE, { fit: "cover" }).raw().toBuffer({ resolveWithObject: true });
 const GLYPH = { A: "01110 10001 10001 11111 10001 10001 10001", B: "11110 10001 10001 11110 10001 10001 11110", C: "01111 10000 10000 10000 10000 10000 01111", D: "11110 10001 10001 10001 10001 10001 11110", E: "11111 10000 10000 11110 10000 10000 11111", H: "10001 10001 10001 11111 10001 10001 10001", I: "111 010 010 010 010 010 111", N: "10001 11001 10101 10101 10011 10001 10001", O: "01110 10001 10001 10001 10001 10001 01110", " ": "0 0 0 0 0 0 0" };
 const nameCols = [...cfg.name].reduce((n, ch) => n + (GLYPH[ch]?.indexOf(" ") > 0 ? GLYPH[ch].split(" ")[0].length : 1) + 1, 1);
-const MIN = 29, pad = Math.max(0, MIN - nameCols) >> 1; // short names are centred on a wider grid
+const MIN = 27, pad = Math.max(0, MIN - nameCols) >> 1; // short names are centred on a wider grid
 const lit = new Set(); let cols = 1 + pad;
 for (const ch of cfg.name) { const g = (GLYPH[ch] ?? (() => { throw new Error(`Add "${ch}" to GLYPH`) })()).split(" "); g.forEach((r, y) => [...r].forEach((v, x) => v === "1" && lit.add(`${cols + x},${y + 1}`))); cols += g[0].length + 1; }
 cols = Math.max(cols, MIN);
@@ -83,22 +83,22 @@ const noise = Array.from({ length: cols * 9 }, () => rand() < .5 ? 1 + Math.floo
 mkdirSync(at("./cards/"), { recursive: true });
 // 1 header
 const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.location}`, (c) => {
-  const P = 368 / FACE, S = P - 1; let empty = "", out = ""; const diag = {};
+  const P = 368 / FACE, S = P - 1.4; let empty = "", out = ""; const diag = {};
   for (let y = 0; y < FACE; y++) for (let x = 0; x < FACE; x++) {
     const i = (y * FACE + x) * 4;
-    if (px[i + 3] < 128) { empty += sq(44 + x * P, 26 + y * P, S, c.squares[0], 1.2); continue; }
-        (diag[x + y >> 1] ??= []).push(sq(44 + x * P, 26 + y * P, S, "#" + [0, 1, 2].map(k => Math.min(255, Math.round(px[i + k] / 5) * 5).toString(16).padStart(2, "0")).join(""), 1.2));
+    if (px[i + 3] < 128) { empty += sq(48 + x * P, 26 + y * P, S, c.squares[0], 1.2); continue; }
+        (diag[x + y >> 1] ??= []).push(sq(48 + x * P, 26 + y * P, S, "#" + [0, 1, 2].map(k => Math.min(255, Math.round(px[i + k] / 5) * 5).toString(16).padStart(2, "0")).join(""), 1.2));
   }
   for (const [k, v] of Object.entries(diag)) out += pop(k * .035, v.join(""));
-  const X = 462, G = 776 / cols, B = G - 3;
+  const X = 474, G = 754 / cols, B = G - 3.2;
   let base = "", nz = "", word = "";
   for (let x = 0; x < cols; x++) { let w = "";
     for (let y = 0; y < 9; y++) { const n = noise[x * 9 + y];
-      base += sq(X + x * G, 40 + y * G, B, c.squares[0]); if (n) nz += sq(X + x * G, 40 + y * G, B, c.squares[n]);
-      if (lit.has(`${x},${y}`)) w += sq(X + x * G, 40 + y * G, B, c.squares[3]); }
+      base += sq(X + x * G, 31 + y * G, B, c.squares[0]); if (n) nz += sq(X + x * G, 31 + y * G, B, c.squares[n]);
+      if (lit.has(`${x},${y}`)) w += sq(X + x * G, 31 + y * G, B, c.squares[3]); }
     if (w) word += pop(1 + x * .05, w); }
-  const ty = 40 + 9 * G + 52;
-  return empty + out + base + `<g class="n">${nz}</g>` + word + pop(2.4, text(X, ty, cfg.role, 27, c.text, { bold: 1 })) + pop(2.7, sq(X, ty + 27, 11, c.accent, 2) + text(X + 22, ty + 38, cfg.location, 19, c.dim));
+  const ty = 31 + 9 * G + 47;
+  return empty + out + base + `<g class="n">${nz}</g>` + word + pop(2.4, text(X, ty, cfg.role, 24, c.text, { bold: 1 })) + pop(2.7, sq(X, ty + 23, 10, c.accent, 2) + text(X + 20, ty + 33, cfg.location, 17, c.dim));
 });
 // 2 about
 const aboutH = 88 + cfg.about.length * 46 + 14;
