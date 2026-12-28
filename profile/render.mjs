@@ -160,7 +160,7 @@ for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save
 }) });
 // 8 records
 const R = cfg.records;
-const records = await save("records", 1280, 292, Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
+const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
   [["education", 40], ["awards", 478], ["certificates", 930]].map(([k, x], g) => text(x, 92, k, 16, c.accent, { bold: 1 }) + R[k].map(([t, d], i) => pop(.2 + g * .3 + i * .2,
     k === "certificates" ? text(x, 126 + i * 32, t, 18, c.text) + text(1240, 126 + i * 32, d, 15.5, c.dim, { end: 1 }) : text(x, 126 + i * 58, t, 18, c.text) + text(x, 149 + i * 58, d, 15.5, c.dim))).join("")).join(""));
 // 9 links + footer
