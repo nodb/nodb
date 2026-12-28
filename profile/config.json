@@ -1,0 +1,45 @@
+{
+  "username": "nodb",
+  "name": "NOH DB",
+  "role": "수신 계정계를 만드는 Back-End 개발자",
+  "location": "교보SBI저축은행 · Seoul, South Korea",
+  "about": [
+    ["교보SBI저축은행 수신 계정계 개발과 운영", "now"],
+    ["헬스케어 제휴 서비스 연동, 이벤트 로직 단독 개발", "2026"],
+    ["교보SBI저축은행 수신코어뱅킹팀 입사", "2026.01"],
+    ["CYM702: 모델 캐싱으로 추론 지연 최대 50배 개선", "2025.11"],
+    ["AI Contact: SSAFY 공통 프로젝트 우수상 1등", "2025.08"],
+    ["서울과학기술대학교 컴퓨터공학과 졸업", "2025.02"],
+    ["init: 컴퓨터공학 시작", "2019.03"]
+  ],
+  "stack": [
+    ["Java", "openjdk"], ["Spring Boot", "springboot"], ["Security", "springsecurity"], ["JPA", "hibernate"],
+    ["Oracle", "db"], ["MySQL", "mysql"], ["Redis", "redis"], ["Python", "python"],
+    ["FastAPI", "fastapi"], ["TensorFlow", "tensorflow"], ["OpenCV", "opencv"], ["JavaScript", "javascript"],
+    ["TypeScript", "typescript"], ["React", "react"], ["Vue.js", "vuedotjs"], ["Flutter", "flutter"]
+  ],
+  "hideLanguages": ["Jupyter Notebook"],
+  "projects": [
+    { "name": "AI Contact", "period": "2025.07 – 08", "text": "채팅 조회 응답 0.6초, 방 단위 JWT 인증과 Redis Pub/Sub 메시징", "language": "Java", "tags": ["Spring Boot", "MySQL", "Redis"] },
+    { "name": "CYM702", "period": "2025.10 – 11", "text": "삼성전자 C-Lab 헬스케어. 분석 서버 분리, 추론 지연 최대 50배 개선", "language": "Python", "tags": ["FastAPI", "MSA", "Locust"] },
+    { "name": "WattsUp", "period": "2025.08 – 10", "text": "에너지 분석 플랫폼. INSERT 쿼리를 약 1,000회에서 1회로 축소", "language": "Java", "tags": ["Spring Boot", "MySQL", "ETL"] },
+    { "name": "treaXure", "period": "2025.04 – 06", "text": "서울 명소 보물찾기 미션 플랫폼. 로그인, 도메인 설계, AWS 배포", "language": "Java", "tags": ["JPA", "Vue.js", "AWS"], "link": "https://github.com/lets-go-trip" },
+    { "name": "최애마켓", "period": "2024.03 – 12", "text": "K-pop 굿즈 중고거래. 기획부터 디자인, 개발, 배포까지 1인 개발", "language": "Java", "tags": ["Spring Boot", "React", "AWS"], "link": "https://github.com/ChoiaeMarket" },
+    { "name": "Project UNO", "period": "2023.03 – 05", "text": "멀티플레이 UNO 보드게임. 4인 팀의 팀장, 소켓 통신 개발", "language": "Python", "tags": ["WebSocket", "TCP/IP"], "link": "https://github.com/Seoultech-Software-Engineering/Project_UNO" }
+  ],
+  "records": {
+    "education": [["서울과학기술대학교 컴퓨터공학과", "2019.03 – 2025.02"], ["삼성청년SW·AI아카데미 (SSAFY)", "2025.01 – 2025.12"], ["NETWORK LEADER 백엔드 멘토", "2023.03 – 2025.02"]],
+    "awards": [["SSAFY 공통 프로젝트 우수상 1등", "2025.08"], ["핀테크 지식재산 퀴즈 경진대회 IT분야 동상", "2024.12"]],
+    "certificates": [["정보처리기사", "2024.06"], ["SQLD", "2025.04"], ["삼성 SW 역량테스트 A형", ""], ["컴퓨터활용능력 1급", ""], ["OPIc IM2", ""]]
+  },
+  "links": [
+    ["GitHub", "github", "https://github.com/nodb?tab=repositories"],
+    ["solved.ac", "code", "https://solved.ac/profile/nodb"]
+  ],
+  "colors": {
+    "light": { "card": "#F4F7FB", "border": "#D1D9E6", "text": "#0D1521", "dim": "#586374", "accent": "#0F61E6", "tile": "#E9EDF4",
+      "squares": ["#DFE4EC", "#A5BFE9", "#5685D2", "#0F61E6", "#093A8A"], "face": ["#C5D6F1", "#A1BCE8", "#6E97D8", "#366EC9", "#0F61E6", "#0B46A6", "#072C68"] },
+    "dark": { "card": "#090E15", "border": "#1A2332", "text": "#F1F4F8", "dim": "#919BAC", "accent": "#5290F4", "tile": "#121821",
+      "squares": ["#111A27", "#142C52", "#1C4382", "#367EF2", "#96BBF8"], "face": ["#12243F", "#19335D", "#1E4480", "#2356A9", "#4487F3", "#87B2F7", "#C5DAFB"] }
+  }
+}

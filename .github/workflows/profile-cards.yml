@@ -1,0 +1,36 @@
+name: Profile cards
+on:
+  schedule:
+    - cron: "23 18 * * *" # 03:23 KST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["profile/**", "!profile/cards/**", "!profile/github.json"]
+permissions:
+  contents: write
+concurrency: profile-cards
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: profile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: profile/package-lock.json
+      - run: npm ci
+      - run: node fetch.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: node render.mjs
+      - name: Commit if changed
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md profile
+          git diff --cached --quiet || { git commit -m "chore: update profile cards" && git push; }

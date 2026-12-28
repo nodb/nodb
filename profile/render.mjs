@@ -1,0 +1,197 @@
+// config.json + github.json + avatar.png -> cards/*.svg and ../README.md
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import sharp from "sharp";
+import subsetFont from "subset-font";
+import * as icons from "simple-icons";
+
+const at = p => new URL(p, import.meta.url);
+const cfg = JSON.parse(readFileSync(at("./config.json"))), gh = JSON.parse(readFileSync(at("./github.json")));
+const font = (pkg, f) => readFileSync(at(`./node_modules/@fontsource/${pkg}/files/${pkg}-${f}-normal.woff2`));
+const FONTS = [["J", 500, font("jetbrains-mono", "latin-500")], ["J", 800, font("jetbrains-mono", "latin-800")],
+  ["K", 500, font("nanum-gothic-coding", "korean-400")], ["K", 800, font("nanum-gothic-coding", "korean-700")]];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const wide = c => /[\u1100-\uffdc]/.test(c);
+const width = (s, size) => [...s].reduce((w, c) => w + (wide(c) ? 1 : .6) * size, 0);
+const n1 = v => +v.toFixed(1);
+const GAP = 10; // space under each card
+const LOOP = 13; // seconds: build, hold, clear
+const LANG = { Java: "#b07219", Python: "#3572A5", JavaScript: "#f1e05a", "C++": "#f34b7d", C: "#8a8a8a", Dart: "#00B4AB", CMake: "#DA3434", CSS: "#663399", HTML: "#e34c26", TypeScript: "#3178c6", Kotlin: "#A97BFF", "C#": "#178600" };
+
+// ---------- drawing helpers ----------
+const text = (x, y, s, size, fill, { bold, end, mid } = {}) =>
+  `<text x="${n1(x)}" y="${n1(y)}" font-size="${size}" fill="${fill}"${bold ? ' font-weight="800"' : ""}${end ? ' text-anchor="end"' : mid ? ' text-anchor="middle"' : ""}>${esc(s)}</text>`;
+const sq = (x, y, s, fill, r = s * .18, extra = "") => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(s)}" height="${n1(s)}" rx="${n1(r)}" fill="${fill}"${extra}/>`;
+const pop = (delay, body, cls = "p") => `<g class="${cls}" style="animation-delay:${delay.toFixed(2)}s">${body}</g>`;
+const head = (c, title, cmd, x = 40) => sq(x, 30, 13, c.accent, 2) + text(x + 23, 43, title, 20, c.text, { bold: 1 }) + text(x + 23 + width(title, 20) + 14, 43, cmd, 16, c.dim);
+function wrap(s, size, max) {
+  const lines = [""];
+  for (const w of s.split(" ")) { const t = (lines.at(-1) + " " + w).trim(); width(t, size) > max && lines.at(-1) ? lines.push(w) : lines[lines.length - 1] = t; }
+  return lines;
+}
+async function save(name, w, h, label, draw) {
+  for (const mode of ["light", "dark"]) {
+    const c = cfg.colors[mode], body = draw(c, mode);
+    const used = { 500: "", 800: "" };
+    for (const m of body.matchAll(/<text([^>]*)>([^<]*)</g)) used[m[1].includes("800") ? 800 : 500] += m[2].replace(/&\w+;/g, "&<>\"");
+    let css = "";
+    for (const [fam, weight, buf] of FONTS) {
+      const chars = [...new Set(used[weight])].filter(ch => wide(ch) === (fam === "K")).join("");
+      if (chars) css += `@font-face{font-family:${fam};font-weight:${weight};src:url(data:font/woff2;base64,${(await subsetFont(buf, chars, { targetFormat: "woff2" })).toString("base64")})}`;
+    }
+    writeFileSync(at(`./cards/${name}-${mode}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h + GAP}" width="${w}" height="${h + GAP}" role="img" aria-label="${esc(label)}"><style>${css}
+svg{font-weight:500}text{font-family:J,K,ui-monospace,monospace;white-space:pre}
+.p{animation:p ${LOOP}s infinite both}.d{animation:d ${LOOP}s infinite both}.l{animation:l ${LOOP}s infinite both}.n{opacity:0;animation:n ${LOOP}s infinite both}.g{transform-origin:0 0;animation:g ${LOOP}s infinite both}
+@keyframes p{0%{opacity:0}3%,86%{opacity:1}89%,100%{opacity:0}}
+@keyframes d{0%{opacity:0;transform:translateY(-60px)}3%,86%{opacity:1;transform:none}89%,100%{opacity:0;transform:none}}
+@keyframes l{0%{opacity:0}2%{opacity:1}86%{opacity:1}89%,100%{opacity:0}}
+@keyframes n{0%,4%{opacity:1}14%,100%{opacity:0}}
+@keyframes g{0%{transform:scaleY(0)}18%,86%{transform:none;opacity:1}89%{transform:none;opacity:0}100%{transform:scaleY(0);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="18" fill="${c.card}" stroke="${c.border}" stroke-width="2"/>
+${body}
+</svg>\n`);
+  }
+  return { name, label };
+}
+const icon = (key, x, y, size, c) => {
+  const s = size / 24, line = d => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${c.accent}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+  if (key === "db") return line('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.700 3.600 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>');
+  if (key === "code") return line('<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/>');
+  const i = icons["si" + key[0].toUpperCase() + key.slice(1)];
+  const lum = [0, 2, 4].map(k => parseInt(i.hex.slice(k, k + 2), 16)).reduce((a, v, k) => a + v * [.3, .59, .11][k], 0);
+  const onDark = c.card === cfg.colors.dark.card, fill = (onDark && lum < 70) || (!onDark && lum > 185) ? c.text : "#" + i.hex;
+  return `<path transform="translate(${x} ${y}) scale(${s})" fill="${fill}" d="${i.path}"/>`;
+};
+
+// ---------- data ----------
+const FACE = 48;
+const { data: px } = await sharp(readFileSync(at("./avatar.png"))).ensureAlpha().resize(FACE, FACE, { fit: "cover" }).raw().toBuffer({ resolveWithObject: true });
+const GLYPH = { A: "01110 10001 10001 11111 10001 10001 10001", B: "11110 10001 10001 11110 10001 10001 11110", C: "01111 10000 10000 10000 10000 10000 01111", D: "11110 10001 10001 10001 10001 10001 11110", E: "11111 10000 10000 11110 10000 10000 11111", H: "10001 10001 10001 11111 10001 10001 10001", I: "111 010 010 010 010 010 111", N: "10001 11001 10101 10101 10011 10001 10001", O: "01110 10001 10001 10001 10001 10001 01110", " ": "0 0 0 0 0 0 0" };
+const lit = new Set(); let cols = 1;
+for (const ch of cfg.name) { const g = (GLYPH[ch] ?? (() => { throw new Error(`Add "${ch}" to GLYPH`) })()).split(" "); g.forEach((r, y) => [...r].forEach((v, x) => v === "1" && lit.add(`${cols + x},${y + 1}`))); cols += g[0].length + 1; }
+let run = [], best = [], cur = 0;
+for (const d of gh.days) { run = d[2] ? [...run, d[0]] : []; if (run.length > best.length) best = run; }
+for (const d of gh.days.slice(0, gh.days.at(-1)[2] ? undefined : -1).reverse()) { if (!d[2]) break; cur++; }
+const total = gh.days.reduce((a, d) => a + d[2], 0), dot = s => s.slice(5).replace("-", "."), num = v => v.toLocaleString("en-US");
+const rand = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(77);
+const noise = Array.from({ length: cols * 9 }, () => rand() < .5 ? 1 + Math.floor(rand() * 3.4) : 0);
+
+mkdirSync(at("./cards/"), { recursive: true });
+// 1 header
+const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.location}`, (c, mode) => {
+  const P = 368 / FACE, S = P - 1.3; let empty = "", out = ""; const diag = {};
+  for (let y = 0; y < FACE; y++) for (let x = 0; x < FACE; x++) {
+    const i = (y * FACE + x) * 4;
+    if (px[i + 3] < 128) { empty += sq(44 + x * P, 26 + y * P, S, c.squares[0], 1.2); continue; }
+    const v = px[i] / 255, k = Math.min(6, Math.floor((mode === "dark" ? v : 1 - v) * 7));
+    (diag[x + y >> 1] ??= []).push(sq(44 + x * P, 26 + y * P, S, c.face[k], 1.2));
+  }
+  for (const [k, v] of Object.entries(diag)) out += pop(k * .035, v.join(""));
+  const X = 462, G = 776 / cols, B = G - 3;
+  let base = "", nz = "", word = "";
+  for (let x = 0; x < cols; x++) { let w = "";
+    for (let y = 0; y < 9; y++) { const n = noise[x * 9 + y];
+      base += sq(X + x * G, 40 + y * G, B, c.squares[0]); if (n) nz += sq(X + x * G, 40 + y * G, B, c.squares[n]);
+      if (lit.has(`${x},${y}`)) w += sq(X + x * G, 40 + y * G, B, c.squares[3]); }
+    if (w) word += pop(1 + x * .05, w); }
+  const ty = 40 + 9 * G + 52;
+  return empty + out + base + `<g class="n">${nz}</g>` + word + pop(2.4, text(X, ty, cfg.role, 27, c.text, { bold: 1 })) + pop(2.7, sq(X, ty + 27, 11, c.accent, 2) + text(X + 22, ty + 38, cfg.location, 19, c.dim));
+});
+// 2 about
+const aboutH = 88 + cfg.about.length * 46 + 14;
+const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(a => `${a[1]} ${a[0]}`).join(", "), c => {
+  const Y = i => 100 + i * 46, n = cfg.about.length;
+  let o = head(c, "about", "git log --graph") + `<g transform="translate(57 ${Y(0)})"><rect class="g" x="-1.5" width="3" height="${(n - 1) * 46}" fill="${c.accent}"/></g>`;
+  cfg.about.forEach(([m, d], i) => {
+    const hash = createHash("sha1").update(m).digest("hex").slice(0, 7), y = Y(i) + 7; let x = 92, l = text(x, y, hash, 19, c.dim); x += width(hash, 19) + 14;
+    if (!i) { l += text(x, y, "(HEAD -> main)", 19, c.accent, { bold: 1 }); x += width("(HEAD -> main)", 19) + 14; }
+    const node = i ? sq(49, Y(i) - 8, 16, c.accent, 4) : `<rect x="50" y="${Y(i) - 7}" width="14" height="14" rx="3" fill="${c.card}" stroke="${c.accent}" stroke-width="3"/>`;
+    o += pop(.2 + i * .3, node + l + text(x, y, m, 20, c.text, { bold: !i }) + text(1236, y, d, 17, c.dim, { end: 1 }), "l");
+  });
+  return o;
+});
+// 3 stack
+const rows = Math.ceil(cfg.stack.length / 8);
+const stack = await save("stack", 1280, 78 + rows * 146 + 16, "Stack: " + cfg.stack.map(s => s[0]).join(", "), c => head(c, "stack", `ls ~/stack | wc -l  ${cfg.stack.length}`) +
+  cfg.stack.map(([label, key], i) => { const x = 40 + (i % 8) * 151.2, y = 76 + Math.floor(i / 8) * 146;
+    return pop(.15 + i * .11, `<rect x="${n1(x)}" y="${y}" width="141" height="134" rx="14" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon(key, n1(x + 47.5), y + 26, 46, c) + text(x + 70.5, y + 108, label, 16.5, c.text, { bold: 1, mid: 1 })); }).join(""));
+// 4 stats
+const S = [["commits", gh.commits], ["PRs", gh.prs], ["repos", gh.repos], ["followers", gh.followers], ["issues", gh.issues]];
+const stats = await save("stats", 630, 400, "Public GitHub stats: " + S.map(s => `${num(s[1])} ${s[0]}`).join(", "), c => head(c, "stats", "git shortlog -sn", 32) +
+  S.map(([k, v], i) => { const x = 46 + i * 112, n = Math.max(v ? 1 : 0, Math.round(Math.log10(v + 1) * 3)); let o = "";
+    for (let b = 0; b < n; b++) o += pop(.2 + i * .15 + b * .1, [0, 1, 2].map(q => sq(x + q * 30, 326 - b * 23, 27, c.squares[Math.min(4, 1 + Math.ceil((b + 1) / n * 3))], 4, ' height="20"').replace(/height="27" /, "")).join(""), "d");
+    return o + pop(.6 + i * .15 + n * .1, text(x + 43.5, 326 - n * 23 + 9, num(v), 22, c.text, { bold: 1, mid: 1 })) + text(x + 43.5, 374, k, 16, c.dim, { mid: 1 }); }).join(""));
+// 5 languages (largest remainder -> exactly 100 squares)
+const ls = Object.entries(gh.languages).filter(l => !cfg.hideLanguages.includes(l[0])).sort((a, b) => b[1] - a[1]), sum = ls.reduce((a, l) => a + l[1], 0);
+let top = ls.slice(0, 7).map(([k, v]) => [k, v / sum * 100]); if (ls.length > 7) top.push(["Other", ls.slice(7).reduce((a, l) => a + l[1], 0) / sum * 100]);
+let left = 100 - top.reduce((a, t) => a + Math.floor(t[1]), 0);
+const extra = new Set([...top].sort((a, b) => b[1] % 1 - a[1] % 1).slice(0, left).map(t => t[0])); top = top.map(([k, v]) => [k, Math.floor(v) + extra.has(k)]);
+const languages = await save("languages", 630, 400, "Languages: " + top.map(t => `${t[0]} ${t[1]}%`).join(", "), c => {
+  const col = k => LANG[k] ?? c.dim, cells = top.flatMap(([k, v]) => Array(v).fill(col(k)));
+  return head(c, "languages", "1 square = 1%", 32) + cells.map((f, i) => sq(34 + i % 10 * 29, 80 + Math.floor(i / 10) * 29, 25, c.squares[0], 5) + pop(.1 + i * .025, sq(34 + i % 10 * 29, 80 + Math.floor(i / 10) * 29, 25, f, 5))).join("") +
+    top.map(([k, v], i) => pop(.3 + i * .25, sq(358, 86 + i * 34, 15, col(k), 3) + text(384, 100 + i * 34, k, 18, c.text) + text(594, 100 + i * 34, v + "%", 18, c.dim, { end: 1 }))).join("") +
+    (cfg.hideLanguages.length ? text(358, 372, "* 노트북 파일 제외", 14, c.dim) : "");
+});
+// 6 streak
+const off = new Date(gh.days[0][0] + "T00:00Z").getUTCDay();
+const streak = await save("streak", 1280, 292, `${total} contributions in the last year, longest streak ${best.length} days, current streak ${cur} days`, c => {
+  const P = 17.6, wk = {}, hot = []; let prev = "", o = head(c, "streak", "last 12 months"), base = "";
+  gh.days.forEach(([d, l], i) => { const w = Math.floor((i + off) / 7), y = (i + off) % 7, x = 40 + w * P, Y = 100 + y * P;
+    base += sq(x, Y, 14.4, c.squares[0], 3); if (l) (wk[w] ??= []).push(sq(x, Y, 14.4, c.squares[l], 3));
+    if (y === 0 && d.slice(5, 7) !== prev) { if (+d.slice(8) <= 7) o += text(x, 88, new Date(d + "T00:00Z").toLocaleString("en", { month: "short", timeZone: "UTC" }), 14, c.dim); prev = d.slice(5, 7); }
+    if (best.includes(d) && best.length > 1) hot.push(`<rect x="${n1(x - 1)}" y="${n1(Y - 1)}" width="16.4" height="16.4" rx="4" fill="${c.squares[4]}" stroke="${c.text}" stroke-width="2"/>`); });
+  o += base + Object.entries(wk).map(([w, v]) => pop(.1 + w * .03, v.join(""))).join("") + hot.map((h, i) => pop(2.2 + i * .35, h)).join("");
+  o += text(40, 262, `updated ${gh.fetched.replaceAll("-", ".")}`, 14, c.dim);
+  return o + [[num(total), "contributions"], [`${best.length} days`, best.length ? `longest ${dot(best[0])} – ${dot(best.at(-1))}` : "longest"], [`${cur} days`, "current streak"]]
+    .map(([v, k], i) => pop(.5 + i * .3, sq(1010, 62 + i * 68, 5, c.accent, 2, "").replace(/height="5"/, 'height="46"') + text(1030, 85 + i * 68, v, 27, c.text, { bold: 1 }) + text(1030, 107 + i * 68, k, 15.5, c.dim))).join("");
+});
+// 7 projects
+const pHead = await save("projects", 1280, 72, "Projects", c => head(c, "projects", `ls ~/projects  ${cfg.projects.length}`));
+const projects = [];
+for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save(`project-${i + 1}`, 630, 218, `${p.name} (${p.period}): ${p.text}. ${[p.language, ...p.tags].join(", ")}`, c => {
+  let o = pop(.1, sq(32, 32, 15, c.accent, 3) + text(60, 47, p.name, 25, c.text, { bold: 1 })) + text(598, 46, p.period, 16, c.dim, { end: 1 });
+  o += wrap(p.text, 19.5, 566).map((l, k) => pop(.4 + k * .2, text(32, 90 + k * 30, l, 19.5, c.text))).join("");
+  let x = 32; const y = 170; o += pop(.9, `<circle cx="${x + 7}" cy="${y + 13}" r="7" fill="${LANG[p.language]}"/>` + text(x + 22, y + 19, p.language, 16, c.dim)); x += 22 + width(p.language, 16) + 18;
+  p.tags.forEach((t, k) => { const w = width(t, 15) + 24; o += pop(1.1 + k * .15, `<rect x="${n1(x)}" y="${y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(x + 12, y + 19, t, 15, c.text)); x += w + 9; });
+  return o + (p.link ? text(598, y + 19, "open ->", 15.5, c.accent, { end: 1, bold: 1 }) : text(598, y + 19, "private", 15.5, c.dim, { end: 1 }));
+}) });
+// 8 records
+const R = cfg.records;
+const records = await save("records", 1280, 292, Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
+  [["education", 40], ["awards", 478], ["certificates", 930]].map(([k, x], g) => text(x, 92, k, 16, c.accent, { bold: 1 }) + R[k].map(([t, d], i) => pop(.2 + g * .3 + i * .2,
+    k === "certificates" ? text(x, 126 + i * 32, t, 18, c.text) + text(1240, 126 + i * 32, d, 15.5, c.dim, { end: 1 }) : text(x, 126 + i * 58, t, 18, c.text) + text(x, 149 + i * 58, d, 15.5, c.dim))).join("")).join(""));
+// 9 links + footer
+const links = [];
+for (const [label, key, url] of cfg.links) links.push({ url, ...await save(`link-${label.toLowerCase().replace(/\W/g, "")}`, 300, 78, label, c => { const w = 26 + 14 + width(label, 20), x = (300 - w) / 2; return pop(.2, icon(key, n1(x), 26, 26, c) + text(x + 40, 46, label, 20, c.text, { bold: 1 })); }) });
+const footer = await save("footer", 1280, 132, "git push origin main: Everything up-to-date", c => text(40, 50, "$", 20, c.accent, { bold: 1 }) + text(64, 50, "git push origin main", 20, c.text, { bold: 1 }) +
+  Array.from({ length: 60 }, (_, i) => sq(40 + i * 20, 72, 16.5, c.squares[0], 3) + pop(.3 + i * .04, sq(40 + i * 20, 72, 16.5, c.squares[1 + Math.floor(i / 60 * 4)], 3))).join("") + pop(2.9, text(1238, 50, "Everything up-to-date", 18, c.dim, { end: 1 })));
+
+// ---------- README ----------
+const pic = ({ name, label }, w) => `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${name}-dark.svg"><img src="./profile/cards/${name}-light.svg" width="${w}" alt="${esc(label)}"></picture>`;
+const link = (p, url, w) => url ? `<a href="${url}">${pic(p, w)}</a>` : pic(p, w);
+const pairs = []; for (let i = 0; i < projects.length; i += 2) pairs.push(projects.slice(i, i + 2).map(p => link(p, p.link, "49%")).join("\n"));
+writeFileSync(at("../README.md"), `<!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
+<p align="center">
+${[header, about, stack].map(c => pic(c, "100%")).join("\n")}
+${pic(stats, "49%")}
+${pic(languages, "49%")}
+${[streak, pHead].map(c => pic(c, "100%")).join("\n")}
+${pairs.join("\n")}
+</p>
+
+<details>
+<summary><b>프로젝트 상세 설명 펼치기</b></summary>
+<br>
+
+${readFileSync(at("./details.md"), "utf8").trim()}
+
+</details>
+
+<p align="center">
+${pic(records, "100%")}
+${links.map(l => link(l, l.url, "23%")).join("\n")}
+${pic(footer, "100%")}
+</p>
+`);
+console.log("Cards and README written.");

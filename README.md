@@ -1,71 +1,81 @@
-# Noh DB 🍀
-어디서든 성장하는 Back-End 주니어 개발자
-
-## Skills ☁️
-### Back-End
-<p>
-  <img src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white">
-  &nbsp;&nbsp;&nbsp;
-  OOP, JPA 기반 ORM, 예외 처리 및 디자인 패턴 적용, 테스트 코드 작성
-</p>
-<p>
-  <img src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white">
-  &nbsp;&nbsp;&nbsp;
-  RESTful API 개발, JWT 인증/인가, Swagger/OpenAPI 문서화, Security 필터 체인 구성
-</p>
-<p>
-  <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white">
-  &nbsp;&nbsp;&nbsp;
-  RDB 설계, 인덱싱 및 성능 최적화, JPA NativeQuery 및 쿼리 튜닝
+<!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg"><img src="./profile/cards/header-light.svg" width="100%" alt="NOH DB. 수신 계정계를 만드는 Back-End 개발자. 교보SBI저축은행 · Seoul, South Korea"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg"><img src="./profile/cards/about-light.svg" width="100%" alt="About: now 교보SBI저축은행 수신 계정계 개발과 운영, 2026 헬스케어 제휴 서비스 연동, 이벤트 로직 단독 개발, 2026.01 교보SBI저축은행 수신코어뱅킹팀 입사, 2025.11 CYM702: 모델 캐싱으로 추론 지연 최대 50배 개선, 2025.08 AI Contact: SSAFY 공통 프로젝트 우수상 1등, 2025.02 서울과학기술대학교 컴퓨터공학과 졸업, 2019.03 init: 컴퓨터공학 시작"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg"><img src="./profile/cards/stack-light.svg" width="100%" alt="Stack: Java, Spring Boot, Security, JPA, Oracle, MySQL, Redis, Python, FastAPI, TensorFlow, OpenCV, JavaScript, TypeScript, React, Vue.js, Flutter"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg"><img src="./profile/cards/stats-light.svg" width="49%" alt="Public GitHub stats: 2,038 commits, 159 PRs, 29 repos, 27 followers, 10 issues"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg"><img src="./profile/cards/languages-light.svg" width="49%" alt="Languages: Java 61%, Python 11%, JavaScript 7%, C++ 5%, C 4%, Dart 4%, CMake 2%, Other 6%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg"><img src="./profile/cards/streak-light.svg" width="100%" alt="57 contributions in the last year, longest streak 4 days, current streak 0 days"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/projects-dark.svg"><img src="./profile/cards/projects-light.svg" width="100%" alt="Projects"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-1-dark.svg"><img src="./profile/cards/project-1-light.svg" width="49%" alt="AI Contact (2025.07 – 08): 채팅 조회 응답 0.6초, 방 단위 JWT 인증과 Redis Pub/Sub 메시징. Java, Spring Boot, MySQL, Redis"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-2-dark.svg"><img src="./profile/cards/project-2-light.svg" width="49%" alt="CYM702 (2025.10 – 11): 삼성전자 C-Lab 헬스케어. 분석 서버 분리, 추론 지연 최대 50배 개선. Python, FastAPI, MSA, Locust"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-3-dark.svg"><img src="./profile/cards/project-3-light.svg" width="49%" alt="WattsUp (2025.08 – 10): 에너지 분석 플랫폼. INSERT 쿼리를 약 1,000회에서 1회로 축소. Java, Spring Boot, MySQL, ETL"></picture>
+<a href="https://github.com/lets-go-trip"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-4-dark.svg"><img src="./profile/cards/project-4-light.svg" width="49%" alt="treaXure (2025.04 – 06): 서울 명소 보물찾기 미션 플랫폼. 로그인, 도메인 설계, AWS 배포. Java, JPA, Vue.js, AWS"></picture></a>
+<a href="https://github.com/ChoiaeMarket"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-5-dark.svg"><img src="./profile/cards/project-5-light.svg" width="49%" alt="최애마켓 (2024.03 – 12): K-pop 굿즈 중고거래. 기획부터 디자인, 개발, 배포까지 1인 개발. Java, Spring Boot, React, AWS"></picture></a>
+<a href="https://github.com/Seoultech-Software-Engineering/Project_UNO"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-6-dark.svg"><img src="./profile/cards/project-6-light.svg" width="49%" alt="Project UNO (2023.03 – 05): 멀티플레이 UNO 보드게임. 4인 팀의 팀장, 소켓 통신 개발. Python, WebSocket, TCP/IP"></picture></a>
 </p>
 
-### Front-End
+<details>
+<summary><b>프로젝트 상세 설명 펼치기</b></summary>
+<br>
 
-<p>
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=white" alt="JavaScript">
-  &nbsp;&nbsp;&nbsp;
-  반응형 웹, 웹 표준 및 접근성 준수, 모듈화된 컴포넌트 기반 UI 구현
-</p>
-<p>
-  <img src="https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=white" alt="React">
-  &nbsp;&nbsp;&nbsp;
-  비즈니스 로직 처리, 컴포넌트 기반 UI 개발, 상태관리(Redux), TypeScript 기반 개발
-</p>
-<p>
-  <img src="https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white" alt="Vue.js">
-  &nbsp;&nbsp;&nbsp;
-  Vuex 기반 상태관리, Kakao Map API 연동, 컴포넌트 기반 SPA 구현, Axios를 통한 REST API 연동
-</p>
-<p>
-  <img src="https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white&color=%2302569B" alt="Flutter">
-  &nbsp;&nbsp;&nbsp;
-  Dart 언어 기반의 크로스 플랫폼 앱 개발, 상태관리(Provider), 모바일 UI/UX 구성
-</p>
+<details>
+<summary><b>AI Contact</b> · 채팅 플랫폼</summary>
+<br>
 
-### AI
-<p>
-  <img src="https://img.shields.io/badge/python-3776AB?style=for-the-badge&logo=python&logoColor=white&color=%233776AB" alt="Python">
-  &nbsp;&nbsp;&nbsp;
-  머신러닝(Keras, Scikit-learn, TensorFlow), 컴퓨터 비전(OpenCV), 자연어처리(NLTK), 데이터 처리(Pandas, NumPy)
-</p>
+채팅 플랫폼 │ SSAFY 공통 프로젝트 우수상 1등
+> 기간 - 2025.07 ~ 2025.08  
+> 기술 - Java, Spring Boot, Spring Security, MySQL, Redis  
+> GitHub - 비공개
 
-### ETC
-<p>
-  <img src="https://img.shields.io/badge/unity-FFFFFF?style=for-the-badge&logo=unity&logoColor=white&color=%23002244" alt="Unity">
-  &nbsp;&nbsp;&nbsp;
-  C# 기반 3D 오브젝트 구현, AR 애플리케이션 개발(AR Foundation)
-</p>
-<p>
-  <img src="https://img.shields.io/badge/figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white&color=%23F24E1E" alt="Figma">
-  &nbsp;&nbsp;&nbsp;
-  와이어프레임 및 UI 디자인, 프로토타이핑, 디자이너-개발자 협업
-</p>
+프로젝트 상세
+> - Redis Pub/Sub로 여러 WebSocket 서버 사이의 메시지 전달 구현
+> - 방 단위 JWT 인증으로, 권한 없는 사용자의 URL 직접 접근 차단
+> - 인증 방식을 시제품과 부하 테스트로 검증 (평균 15ms 미만)
+> - 채팅 조회를 개선해 응답 시간 0.6초 달성
+> - 1,000줄 이상의 단위·통합 테스트 작성
 
-## Projects ✨
+</details>
 
-### treaXure
+<details>
+<summary><b>CYM702</b> · 삼성전자 C-Lab 헬스케어 이미지 분석</summary>
+<br>
+
+삼성전자 C-Lab 헬스케어 이미지 분석 │ 팀 프로젝트
+> 기간 - 2025.10 ~ 2025.11  
+> 기술 - Python, FastAPI, Locust  
+> GitHub - 비공개
+
+프로젝트 상세
+> - 레거시 Python 코드를 FastAPI 기반 REST API로 전환
+> - 이미지 분석 서버와 비즈니스 로직을 분리한 MSA 구조 설계
+> - 요청마다 반복되던 KNN 모델 학습을 캐싱과 사전 로딩으로 제거해 추론 지연 최대 50배 개선
+> - Locust로 부하 테스트 진행
+
+</details>
+
+<details>
+<summary><b>WattsUp</b> · 에너지 분석 플랫폼</summary>
+<br>
+
+에너지 분석 플랫폼 │ 팀 프로젝트
+> 기간 - 2025.08 ~ 2025.10  
+> 기술 - Java, Spring Boot, MySQL  
+> GitHub - 비공개
+
+프로젝트 상세
+> - 건별로 반복되던 INSERT를 Bulk Insert로 묶어 쿼리를 약 1,000회에서 1회로 축소
+> - Repository 패턴으로 저장 로직 분리
+> - 데이터 수집·적재 ETL 파이프라인 자동화
+
+</details>
+
+<details>
+<summary><b>treaXure</b> · 서울 명소 기반 보물찾기 미션 플랫폼</summary>
+<br>
+
 서울 명소 기반 보물찾기 미션 플랫폼 │ 팀 프로젝트 (2인)
-> 기간 - 2024.04 ~ 2024.06  
+> 기간 - 2025.04 ~ 2025.06  
 > 역할 - Back-End, Front-End, UI/UX  
 > 기술 - Java, Spring Boot, JPA, MySQL, Vue.js, Kakao Map API, JWT, AWS (EC2, S3, RDS)  
 > GitHub FE - https://github.com/lets-go-trip/treaXure-frontend  
@@ -83,9 +93,13 @@
 > 
 ![image](https://github.com/user-attachments/assets/ca2990ca-d366-4435-9715-7fb3eeac02dc)
 
-### 최애마켓
-K-pop 아이돌 팬들을 위한 굿즈 중고거래 플랫폼 │ 개인 프로젝트
+</details>
 
+<details>
+<summary><b>최애마켓</b> · K-pop 아이돌 팬들을 위한 굿즈 중고거래 플랫폼</summary>
+<br>
+
+K-pop 아이돌 팬들을 위한 굿즈 중고거래 플랫폼 │ 개인 프로젝트
 > 기간 - 2024.03 ~ 2024.12  
 > 기술 - MySQL, Spring Boot, Java, React, TypeScript, AWS EC2  
 > GitHub FE - https://github.com/ChoiaeMarket/ChoiaeMarket_Web  
@@ -103,17 +117,21 @@ K-pop 아이돌 팬들을 위한 굿즈 중고거래 플랫폼 │ 개인 프로
 > 
 ![image](https://github.com/user-attachments/assets/9485cbac-d9da-4788-91b8-bcc127e08004)
 
-### Project UNO
-멀티플레이가 가능한 UNO 보드게임 │ 팀 프로젝트 (4인)
+</details>
 
+<details>
+<summary><b>Project UNO</b> · 멀티플레이가 가능한 UNO 보드게임</summary>
+<br>
+
+멀티플레이가 가능한 UNO 보드게임 │ 팀 프로젝트 (4인)
 > 기간 - 2023.03 ~ 2023.05  
-> 역할 - Team Reader, Socket Develop Part  
+> 역할 - Team Leader, 소켓 통신 개발  
 > 기술 - Python, WebSocket  
 > GitHub - https://github.com/Seoultech-Software-Engineering/Project_UNO
 > 
 프로젝트 상세
 > - 팀장으로 전체적인 회의 리드 및 문서 작업 담당
-> - 협업에 앞서 코딩&커밋 컨벤션 정의초기 기능 정의 및 화면 기획 진행
+> - 협업에 앞서 코딩&커밋 컨벤션 정의, 초기 기능 정의 및 화면 기획 진행
 > - 주 2회 페어 프로그래밍으로 작업 및 Wiki에 미팅 로그, 백로그 작성
 > - Python으로 게임 기능 구현
 > - TCP/IP 소켓 통신을 통해 멀티프로세스로 멀티플레이 기능 구현, 업적 시스템 구현
@@ -122,25 +140,32 @@ K-pop 아이돌 팬들을 위한 굿즈 중고거래 플랫폼 │ 개인 프로
 > 
 ![image](https://github.com/user-attachments/assets/e3da5c23-fb8a-4173-ac02-056fc52d306b)
 
-### AR Room Simulator
-가구 시뮬레이션을 위한 유니티 기반 증강현실 애플리케이션 │ 개인 프로젝트
+</details>
 
+<details>
+<summary><b>AR Room Simulator</b> · 가구 시뮬레이션을 위한 유니티 기반 증강현실 애플리케이션</summary>
+<br>
+
+가구 시뮬레이션을 위한 유니티 기반 증강현실 애플리케이션 │ 개인 프로젝트
 > 기간 - 2023.03 ~ 2023.05  
 > 기술 - Unity, C#, AR Foundation, Google ArCore XR  
 > GitHub - https://github.com/nodb/ARRoomSimulator
 > 
 프로젝트 상세
 > - AR Default Plane을 통해 현실 공간의 특징점을 토대로 공간 인식
-> - XR Origin을 통해 가상 세계에 랜더링된 AR 콘텐츠를 현실 좌표공간에 매핑
+> - XR Origin을 통해 가상 세계에 렌더링된 AR 콘텐츠를 현실 좌표공간에 매핑
 > - 조작 패널을 제작해 터치와 스크롤 뷰를 통해 가상의 3D 객체를 AR 공간에서 조정
 > - 공간 인식, 객체 배치, 객체 선택, 객체 조작, 객체 가려짐 기능을 구현
 > 
 ![image](https://github.com/user-attachments/assets/456291e7-a3f7-4602-9fd5-4c577d6531cf)
 
+</details>
 
-### DeokmingBot
+<details>
+<summary><b>DeokmingBot</b> · 디스코드 애니메이션 추천 봇</summary>
+<br>
+
 디스코드 애니메이션 추천 봇 │ 개인 프로젝트
-
 > 기간 - 2022.08 ~ 2022.12  
 > 기술 - Python, discord.py, py-cord  
 > GitHub - https://github.com/nodb/DeokmingBot
@@ -154,9 +179,13 @@ K-pop 아이돌 팬들을 위한 굿즈 중고거래 플랫폼 │ 개인 프로
 > 
 ![image](https://github.com/user-attachments/assets/d3beee81-1fe8-4ac6-bc3c-37bce63d74e5)
 
-### 2048 DQN
-Deep Q-Network(DQN)을 적용한 2048 게임 │ 개인 프로젝트
+</details>
 
+<details>
+<summary><b>2048 DQN</b> · Deep Q-Network(DQN)을 적용한 2048 게임</summary>
+<br>
+
+Deep Q-Network(DQN)을 적용한 2048 게임 │ 개인 프로젝트
 > 기간 - 2023.03 ~ 2023.06  
 > 기술 - Python, OpenAI Gym, Keras, TensorFlow, Matplotlib, CUDA, cuDNN, Jupyter  
 > GitHub - https://github.com/nodb/2048DQN
@@ -172,10 +201,14 @@ Deep Q-Network(DQN)을 적용한 2048 게임 │ 개인 프로젝트
 > 
 ![image](https://github.com/user-attachments/assets/24939fda-0593-4bb7-9a91-c75f1d86b5d7)
 
-### DistortionCorrection
-카메라 캘리브레이션 및 렌즈 왜곡 보정 프로그램 │ 개인 프로젝트
+</details>
 
-> 기간 - 2024.03 ~ 2023.05   
+<details>
+<summary><b>DistortionCorrection</b> · 카메라 캘리브레이션 및 렌즈 왜곡 보정 프로그램</summary>
+<br>
+
+카메라 캘리브레이션 및 렌즈 왜곡 보정 프로그램 │ 개인 프로젝트
+> 기간 - 2024.03 ~ 2024.04   
 > 기술 - Python, OpenCV   
 > GitHub - https://github.com/nodb/DistortionCorrection
 > 
@@ -190,17 +223,13 @@ Deep Q-Network(DQN)을 적용한 2048 게임 │ 개인 프로젝트
 > 
 ![image](https://github.com/user-attachments/assets/3e91f1ac-43b3-46a7-b077-91d1743f057b)
 
-## Education 🎓
+</details>
 
-OO대학교 컴퓨터공학과 학사 │ 2019.03 ~ 2025.02  
-삼성청년SW·AI아카데미(SSAFY) │ 2025.01 ~
+</details>
 
-## Certifications ⚒️
-SQLD   
-정보처리기사  
-컴퓨터활용능력 1급  
-OPIc IM2
-
-## Algorithm 👾
-
-<img width="385px" src="http://mazassumnida.wtf/api/v2/generate_badge?boj=nodb"/>
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/records-dark.svg"><img src="./profile/cards/records-light.svg" width="100%" alt="서울과학기술대학교 컴퓨터공학과 2019.03 – 2025.02, 삼성청년SW·AI아카데미 (SSAFY) 2025.01 – 2025.12, NETWORK LEADER 백엔드 멘토 2023.03 – 2025.02, SSAFY 공통 프로젝트 우수상 1등 2025.08, 핀테크 지식재산 퀴즈 경진대회 IT분야 동상 2024.12, 정보처리기사 2024.06, SQLD 2025.04, 삼성 SW 역량테스트 A형, 컴퓨터활용능력 1급, OPIc IM2"></picture>
+<a href="https://github.com/nodb?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-github-dark.svg"><img src="./profile/cards/link-github-light.svg" width="23%" alt="GitHub"></picture></a>
+<a href="https://solved.ac/profile/nodb"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-solvedac-dark.svg"><img src="./profile/cards/link-solvedac-light.svg" width="23%" alt="solved.ac"></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/footer-dark.svg"><img src="./profile/cards/footer-light.svg" width="100%" alt="git push origin main: Everything up-to-date"></picture>
+</p>
