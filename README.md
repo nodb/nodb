@@ -1,6 +1,6 @@
 <!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg"><img src="./profile/cards/header-light.svg" width="100%" alt="NOH DB. 수신 계정계를 만드는 Back-End 개발자. 교보SBI저축은행 · Seoul, South Korea"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg"><img src="./profile/cards/header-light.svg" width="100%" alt="NODB. 수신 계정계를 만드는 Back-End 개발자. 교보SBI저축은행 · Seoul, South Korea"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg"><img src="./profile/cards/about-light.svg" width="100%" alt="About: now 교보SBI저축은행 수신 계정계 개발과 운영, 2026 헬스케어 제휴 서비스 연동, 이벤트 로직 단독 개발, 2026.01 교보SBI저축은행 수신코어뱅킹팀 입사, 2025.11 CYM702: 모델 캐싱으로 추론 지연 최대 50배 개선, 2025.08 AI Contact: SSAFY 공통 프로젝트 우수상 1등, 2025.02 서울과학기술대학교 컴퓨터공학과 졸업, 2019.03 init: 컴퓨터공학 시작"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg"><img src="./profile/cards/stack-light.svg" width="100%" alt="Stack: Java, Spring Boot, Security, JPA, Oracle, MySQL, Redis, Python, FastAPI, TensorFlow, OpenCV, JavaScript, TypeScript, React, Vue.js, Flutter"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg"><img src="./profile/cards/stats-light.svg" width="49%" alt="Public GitHub stats: 2,038 commits, 159 PRs, 29 repos, 27 followers, 10 issues"></picture>

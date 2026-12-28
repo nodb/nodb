@@ -68,8 +68,11 @@ const icon = (key, x, y, size, c) => {
 const FACE = 56;
 const { data: px } = await sharp(readFileSync(at("./avatar.png"))).ensureAlpha().resize(FACE, FACE, { fit: "cover" }).raw().toBuffer({ resolveWithObject: true });
 const GLYPH = { A: "01110 10001 10001 11111 10001 10001 10001", B: "11110 10001 10001 11110 10001 10001 11110", C: "01111 10000 10000 10000 10000 10000 01111", D: "11110 10001 10001 10001 10001 10001 11110", E: "11111 10000 10000 11110 10000 10000 11111", H: "10001 10001 10001 11111 10001 10001 10001", I: "111 010 010 010 010 010 111", N: "10001 11001 10101 10101 10011 10001 10001", O: "01110 10001 10001 10001 10001 10001 01110", " ": "0 0 0 0 0 0 0" };
-const lit = new Set(); let cols = 1;
+const nameCols = [...cfg.name].reduce((n, ch) => n + (GLYPH[ch]?.indexOf(" ") > 0 ? GLYPH[ch].split(" ")[0].length : 1) + 1, 1);
+const MIN = 29, pad = Math.max(0, MIN - nameCols) >> 1; // short names are centred on a wider grid
+const lit = new Set(); let cols = 1 + pad;
 for (const ch of cfg.name) { const g = (GLYPH[ch] ?? (() => { throw new Error(`Add "${ch}" to GLYPH`) })()).split(" "); g.forEach((r, y) => [...r].forEach((v, x) => v === "1" && lit.add(`${cols + x},${y + 1}`))); cols += g[0].length + 1; }
+cols = Math.max(cols, MIN);
 let run = [], best = [], cur = 0;
 for (const d of gh.days) { run = d[2] ? [...run, d[0]] : []; if (run.length > best.length) best = run; }
 for (const d of gh.days.slice(0, gh.days.at(-1)[2] ? undefined : -1).reverse()) { if (!d[2]) break; cur++; }
