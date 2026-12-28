@@ -133,7 +133,6 @@ const about = await save("about", 1280, 100 + (log.length - 1) * 46 + 42, "About
     if (last <= first) lines += line(`M${MX} ${Y(i)}C${MX} ${Y(i) - 30} ${BX} ${Y(first) + 34} ${BX} ${Y(first)}V${Y(last)}`, col(g), when(i) + .1); });
   log.forEach(({ g, t, d, n, main }, i) => {
     const y = Y(i) + 7, hash = createHash("sha1").update(t).digest("hex").slice(0, 7); let x = 134, l = text(x, y, hash, 18, c.dim); x += width(hash, 18) + 14;
-    if (!i) { l += text(x, y, "(HEAD)", 18.5, col(g), { bold: 1 }); x += width("(HEAD)", 18.5) + 12; }
     if (main) { l += text(x, y, `(${main})`, 18.5, col(g), { bold: 1 }); x += width(`(${main})`, 18.5) + 12; }
     const node = main ? sq(MX - 9, Y(i) - 9, 18, c.accent, 4) : `<rect x="${BX - 7}" y="${Y(i) - 7}" width="14" height="14" rx="3.5" fill="${i ? col(g) : c.card}" stroke="${col(g)}" stroke-width="3"/>`;
     o += pop(when(i), node + l + text(x, y, t, main ? 20.5 : 19.5, c.text, { bold: main }) + text(1236, y, d, 17, main ? c.text : c.dim, { end: 1 }), "l");
