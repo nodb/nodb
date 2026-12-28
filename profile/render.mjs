@@ -65,7 +65,7 @@ const icon = (key, x, y, size, c) => {
 };
 
 // ---------- data ----------
-const FACE = 48;
+const FACE = 56;
 const { data: px } = await sharp(readFileSync(at("./avatar.png"))).ensureAlpha().resize(FACE, FACE, { fit: "cover" }).raw().toBuffer({ resolveWithObject: true });
 const GLYPH = { A: "01110 10001 10001 11111 10001 10001 10001", B: "11110 10001 10001 11110 10001 10001 11110", C: "01111 10000 10000 10000 10000 10000 01111", D: "11110 10001 10001 10001 10001 10001 11110", E: "11111 10000 10000 11110 10000 10000 11111", H: "10001 10001 10001 11111 10001 10001 10001", I: "111 010 010 010 010 010 111", N: "10001 11001 10101 10101 10011 10001 10001", O: "01110 10001 10001 10001 10001 10001 01110", " ": "0 0 0 0 0 0 0" };
 const lit = new Set(); let cols = 1;
@@ -79,13 +79,12 @@ const noise = Array.from({ length: cols * 9 }, () => rand() < .5 ? 1 + Math.floo
 
 mkdirSync(at("./cards/"), { recursive: true });
 // 1 header
-const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.location}`, (c, mode) => {
-  const P = 368 / FACE, S = P - 1.3; let empty = "", out = ""; const diag = {};
+const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.location}`, (c) => {
+  const P = 368 / FACE, S = P - 1; let empty = "", out = ""; const diag = {};
   for (let y = 0; y < FACE; y++) for (let x = 0; x < FACE; x++) {
     const i = (y * FACE + x) * 4;
     if (px[i + 3] < 128) { empty += sq(44 + x * P, 26 + y * P, S, c.squares[0], 1.2); continue; }
-    const v = px[i] / 255, k = Math.min(6, Math.floor((mode === "dark" ? v : 1 - v) * 7));
-    (diag[x + y >> 1] ??= []).push(sq(44 + x * P, 26 + y * P, S, c.face[k], 1.2));
+        (diag[x + y >> 1] ??= []).push(sq(44 + x * P, 26 + y * P, S, "#" + [0, 1, 2].map(k => Math.min(255, Math.round(px[i + k] / 5) * 5).toString(16).padStart(2, "0")).join(""), 1.2));
   }
   for (const [k, v] of Object.entries(diag)) out += pop(k * .035, v.join(""));
   const X = 462, G = 776 / cols, B = G - 3;
