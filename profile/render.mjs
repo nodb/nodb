@@ -143,29 +143,27 @@ const log = cfg.about.flatMap((b, g) => [...b.items.map(([t, d], n) => ({ g, t, 
 const aboutH = 100 + (log.length - 1) * 46 + 42;
 const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(b => `${b.date} ${b.title} (${b.items.map(i => `${i[1]} ${i[0]}`).join(", ")})`).join("; "), (c, mode) => {
   const Y = i => 100 + i * 46, MX = 57, BX = 99, col = g => c.branches[g % c.branches.length];
-  // the graph is always there; a light climbs it from the first entry to the latest one, again and again
-  const CLIMB = 5, TOP = Y(0), END = Y(log.length - 1), from = y => (END - y) / (END - TOP) * 3; // loop and travel time in seconds
-  const lit = (d, color, y) => `<path class="k" d="${d}" style="--g:${mode === "dark" ? blend(color, "#ffffff", .85) : blend(color, "#ffffff", .7)};animation-delay:${from(y).toFixed(2)}s"/>`;
-  const solid = (d, color) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="3"/>`;
-  const run = (x, a, b, color) => { let o = ""; for (let y = Y(a); y > Y(b); y -= 11.5) o += lit(`M${x} ${y}V${n1(Math.max(Y(b), y - 11.5))}`, color, y - 6); return o; };
-  const dot = (i, x, size, fill, stroke, color) => { const a = `x="${x - size / 2}" y="${Y(i) - size / 2}" width="${size}" height="${size}" rx="${size / 4.3}"`, d = `animation-delay:${from(Y(i)).toFixed(2)}s`;
-    return `<circle class="h" cx="${x}" cy="${Y(i)}" r="17" fill="${color}" style="${d}"/><rect class="b" ${a} fill="${fill}"${stroke}/><rect class="e" ${a} fill="${mode === "dark" ? blend(color, "#ffffff", .85) : blend(color, "#ffffff", .7)}" style="${d}"/>`; };
+  // the graph is always there. One soft band of light glides up behind a stencil of its lines and squares, at a steady speed
+  const CLIMB = 5, BAND = 190, shape = [], squares = [];
+  const solid = (d, color) => { shape.push(d); return `<path d="${d}" fill="none" stroke="${color}" stroke-width="3"/>`; };
+  const dot = (i, x, size, fill, stroke) => { const a = `x="${x - size / 2}" y="${Y(i) - size / 2}" width="${size}" height="${size}" rx="${size / 4.3}"`;
+    squares.push(`<rect class="b" ${a} ${i ? 'fill="#999"' : 'fill="#000" stroke="#999" stroke-width="3"'}/>`); return `<rect class="b" ${a} fill="${fill}"${stroke}/>`; };
   let lines = "", o = "";
   const mains = log.flatMap((r, i) => r.main ? [i] : []);
-  const curve = (x0, y0, x1, y1, color) => { let o = "", px = x0, py = y0; for (let k = 1; k <= 6; k++) { const t = k / 6, u = 1 - t, // points along the bend
-      x = u ** 3 * x0 + 3 * u * u * t * x0 + 3 * u * t * t * x1 + t ** 3 * x1, y = u ** 3 * y0 + 3 * u * u * t * (y0 - 30) + 3 * u * t * t * (y1 + 34) + t ** 3 * y1;
-      o += lit(`M${n1(px)} ${n1(py)}L${n1(x)} ${n1(y)}`, color, (py + y) / 2); px = x; py = y; } return o; };
-  mains.forEach((i, g) => { if (g < mains.length - 1) lines += solid(`M${MX} ${Y(mains[g + 1])}V${Y(i)}`, c.accent) + run(MX, mains[g + 1], i, c.accent);
+  mains.forEach((i, g) => { if (g < mains.length - 1) lines += solid(`M${MX} ${Y(mains[g + 1])}V${Y(i)}`, c.accent);
     const first = i - 1, last = i - cfg.about[g].items.length;
-    if (last <= first) lines += solid(`M${MX} ${Y(i)}C${MX} ${Y(i) - 30} ${BX} ${Y(first) + 34} ${BX} ${Y(first)}V${Y(last)}`, col(g)) + curve(MX, Y(i), BX, Y(first), col(g)) + run(BX, first, last, col(g)); });
+    if (last <= first) lines += solid(`M${MX} ${Y(i)}C${MX} ${Y(i) - 30} ${BX} ${Y(first) + 34} ${BX} ${Y(first)}V${Y(last)}`, col(g)); });
   log.forEach(({ g, t, d, n, main }, i) => {
     const y = Y(i) + 7, hash = createHash("sha1").update(t).digest("hex").slice(0, 7); let x = 134, l = text(x, y, hash, 18, c.dim); x += width(hash, 18) + 14;
     if (main) { l += text(x, y, `(${main})`, 18.5, col(g), { bold: 1 }); x += width(`(${main})`, 18.5) + 12; }
-    const node = main ? dot(i, MX, 18, c.accent, "", c.accent) : dot(i, BX, 14, i ? col(g) : c.card, ` stroke="${col(g)}" stroke-width="3"`, col(g));
+    const node = main ? dot(i, MX, 18, c.accent, "") : dot(i, BX, 14, i ? col(g) : c.card, ` stroke="${col(g)}" stroke-width="3"`);
     o += pop(0, node + l + text(x, y, t, main ? 20.5 : 19.5, c.text, { bold: main }) + text(1236, y, d, 17, main ? c.text : c.dim, { end: 1 }), "l");
   });
-  return `<style>.k{fill:none;stroke:var(--g);stroke-width:3.4}.k,.e,.h{opacity:0;animation:k ${CLIMB}s ease-in-out infinite both}.h{animation-name:h}
-@keyframes k{0%{opacity:0}4%{opacity:1}14%,100%{opacity:0}}@keyframes h{0%{opacity:0}5%{opacity:.38}18%,100%{opacity:0}}</style>` + head(c, "about", "git log --graph --all") + lines + o;
+  const lo = Y(log.length - 1) + 12, hi = Y(0) - 12, all = shape.join("");
+  const light = `<defs><linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="${mode === "dark" ? .95 : .62}"/><stop offset=".45" stop-color="#fff" stop-opacity="${mode === "dark" ? .5 : .34}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="s" maskUnits="userSpaceOnUse" x="20" y="60" width="110" height="${aboutH - 60}"><path d="${all}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="11"/><path d="${all}" fill="none" stroke="#fff" stroke-width="3.2"/>${squares.join("")}</mask></defs>
+<g mask="url(#s)"><rect class="u" x="20" y="${lo}" width="110" height="${BAND}" fill="url(#u)"/></g>`;
+  return `<style>.u{animation:u ${CLIMB}s linear infinite}@keyframes u{0%{transform:none}90%,100%{transform:translateY(-${lo - hi + BAND}px)}}</style>` + head(c, "about", "git log --graph --all") + lines + o + light;
 }, c => ({ glow: (x, y) => y < 60 ? c.accent : c.branches[log[Math.min(log.length - 1, Math.max(0, Math.round((y - 107) / 46)))].g % c.branches.length] }));
 // 3 stack
 const rows = Math.ceil(cfg.stack.length / 8);
