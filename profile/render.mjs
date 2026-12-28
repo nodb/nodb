@@ -144,7 +144,7 @@ const aboutH = 100 + (log.length - 1) * 46 + 42;
 const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(b => `${b.date} ${b.title} (${b.items.map(i => `${i[1]} ${i[0]}`).join(", ")})`).join("; "), (c, mode) => {
   const Y = i => 100 + i * 46, MX = 57, BX = 99, col = g => c.branches[g % c.branches.length];
   // the graph is always there. One soft band of light glides up behind a stencil of its lines and squares, at a steady speed
-  const CLIMB = 5, BAND = 190, shape = [], squares = [];
+  const CLIMB = 5, MOVE = 3.5, BAND = 190, shape = [], squares = [];
   const solid = (d, color) => { shape.push(d); return `<path d="${d}" fill="none" stroke="${color}" stroke-width="3"/>`; };
   const dot = (i, x, size, fill, stroke) => { const a = `x="${x - size / 2}" y="${Y(i) - size / 2}" width="${size}" height="${size}" rx="${size / 4.3}"`;
     squares.push(`<rect class="b" ${a} ${i ? 'fill="#999"' : 'fill="#000" stroke="#999" stroke-width="3"'}/>`); return `<rect class="b" ${a} fill="${fill}"${stroke}/>`; };
@@ -163,7 +163,7 @@ const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(b => `
   const light = `<defs><linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="${mode === "dark" ? .95 : .62}"/><stop offset=".45" stop-color="#fff" stop-opacity="${mode === "dark" ? .5 : .34}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <mask id="s" maskUnits="userSpaceOnUse" x="20" y="60" width="110" height="${aboutH - 60}"><path d="${all}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="11"/><path d="${all}" fill="none" stroke="#fff" stroke-width="3.2"/>${squares.join("")}</mask></defs>
 <g mask="url(#s)"><rect class="u" x="20" y="${lo}" width="110" height="${BAND}" fill="url(#u)"/></g>`;
-  return `<style>.u{animation:u ${CLIMB}s linear infinite}@keyframes u{0%{transform:none}90%,100%{transform:translateY(-${lo - hi + BAND}px)}}</style>` + head(c, "about", "git log --graph --all") + lines + o + light;
+  return `<style>.u{animation:u ${CLIMB}s linear infinite}@keyframes u{0%{transform:none}${MOVE / CLIMB * 100}%,100%{transform:translateY(-${lo - hi + BAND}px)}}</style>` + head(c, "about", "git log --graph --all") + lines + o + light;
 }, c => ({ glow: (x, y) => y < 60 ? c.accent : c.branches[log[Math.min(log.length - 1, Math.max(0, Math.round((y - 107) / 46)))].g % c.branches.length] }));
 // 3 stack
 const rows = Math.ceil(cfg.stack.length / 8);
