@@ -80,6 +80,7 @@
 
 K-pop 아이돌 팬들을 위한 굿즈 중고거래 플랫폼 │ 개인 프로젝트
 > 기간 - 2024.03 ~ 2024.12  
+> 수상 - 교내 캡스톤 디자인 우수 프로젝트 선정 (2024.12)  
 > 기술 - MySQL, Spring Boot, Java, React, TypeScript, AWS EC2  
 > GitHub FE - https://github.com/ChoiaeMarket/ChoiaeMarket_Web  
 > GitHub BE - https://github.com/ChoiaeMarket/ChoiaeMarket_Server
