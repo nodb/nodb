@@ -120,18 +120,24 @@ const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.
   const ty = 31 + 9 * G + 47;
   return HEADER_CSS + empty + out + base + nz + word + pop(.2, text(X, ty, cfg.role, 24, c.text, { bold: 1 }), "o") + pop(.4, sq(X, ty + 23, 10, c.accent, 2) + text(X + 20, ty + 33, cfg.location, 17, c.dim), "o");
 });
-// 2 about
-const aboutH = 88 + cfg.about.length * 46 + 14;
-const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(a => `${a[1]} ${a[0]}`).join(", "), c => {
-  const Y = i => 100 + i * 46, n = cfg.about.length;
-  let o = head(c, "about", "git log --graph") + `<g transform="translate(57 ${Y(0)})"><rect class="g" x="-1.5" width="3" height="${(n - 1) * 46}" fill="${c.accent}"/></g>`;
-  cfg.about.forEach(([m, d], i) => {
-    const hash = createHash("sha1").update(m).digest("hex").slice(0, 7), y = Y(i) + 7; let x = 92, l = text(x, y, hash, 19, c.dim); x += width(hash, 19) + 14;
-    if (!i) { l += text(x, y, "(HEAD -> main)", 19, c.accent, { bold: 1 }); x += width("(HEAD -> main)", 19) + 14; }
-    const node = i ? sq(49, Y(i) - 8, 16, c.accent, 4) : `<rect x="50" y="${Y(i) - 7}" width="14" height="14" rx="3" fill="${c.card}" stroke="${c.accent}" stroke-width="3"/>`;
-    o += pop(.2 + i * .3, node + l + text(x, y, m, 20, c.text, { bold: !i }) + text(1236, y, d, 17, c.dim, { end: 1 }), "l");
+// 2 about: like git log --graph. Newest on top; each branch grows upwards from its commit on the main line
+const log = cfg.about.flatMap((b, g) => [...b.items.map(([t, d], n) => ({ g, t, d, n })), { g, t: b.title, d: b.date, main: b.label }]);
+const about = await save("about", 1280, 100 + (log.length - 1) * 46 + 42, "About: " + cfg.about.map(b => `${b.date} ${b.title} (${b.items.map(i => `${i[1]} ${i[0]}`).join(", ")})`).join("; "), c => {
+  const Y = i => 100 + i * 46, MX = 57, BX = 99, col = g => c.branches[g % c.branches.length];
+  const when = i => .2 + (log.length - 1 - i) * .2; // bottom to top
+  const line = (d, color, t) => `<path class="t" pathLength="1" d="${d}" stroke="${color}" style="animation-delay:${t.toFixed(2)}s"/>`;
+  let lines = "", o = "";
+  const mains = log.flatMap((r, i) => r.main ? [i] : []);
+  mains.forEach((i, g) => { if (g < mains.length - 1) lines += line(`M${MX} ${Y(mains[g + 1])}V${Y(i)}`, c.accent, when(mains[g + 1]) + .1);
+    const first = i - 1, last = i - cfg.about[g].items.length;
+    if (last <= first) lines += line(`M${MX} ${Y(i)}C${MX} ${Y(i) - 30} ${BX} ${Y(first) + 34} ${BX} ${Y(first)}V${Y(last)}`, col(g), when(i) + .1); });
+  log.forEach(({ g, t, d, n, main }, i) => {
+    const y = Y(i) + 7, hash = createHash("sha1").update(t).digest("hex").slice(0, 7); let x = 134, l = text(x, y, hash, 18, c.dim); x += width(hash, 18) + 14;
+    if (main) { l += text(x, y, `(${main})`, 18.5, col(g), { bold: 1 }); x += width(`(${main})`, 18.5) + 12; }
+    const node = main ? sq(MX - 9, Y(i) - 9, 18, c.accent, 4) : `<rect x="${BX - 7}" y="${Y(i) - 7}" width="14" height="14" rx="3.5" fill="${i ? col(g) : c.card}" stroke="${col(g)}" stroke-width="3"/>`;
+    o += pop(when(i), node + l + text(x, y, t, main ? 20.5 : 19.5, c.text, { bold: main }) + text(1236, y, d, 17, main ? c.text : c.dim, { end: 1 }), "l");
   });
-  return o;
+  return `<style>.t{fill:none;stroke-width:3;stroke-dasharray:1;animation:t ${LOOP}s ease-out infinite both}@keyframes t{0%{stroke-dashoffset:1;opacity:1}7%,86%{stroke-dashoffset:0;opacity:1}89%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1;opacity:0}}</style>` + head(c, "about", "git log --graph --all") + lines + o;
 });
 // 3 stack
 const rows = Math.ceil(cfg.stack.length / 8);
