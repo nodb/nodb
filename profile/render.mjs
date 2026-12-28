@@ -15,7 +15,7 @@ const wide = c => /[\u1100-\uffdc]/.test(c);
 const width = (s, size) => [...s].reduce((w, c) => w + (wide(c) ? 1 : .6) * size, 0);
 const n1 = v => +v.toFixed(1);
 const GAP = 10; // space under each card
-const LOOP = 12; // seconds: build, hold, clear
+const LOOP = 10; // seconds: build, hold, clear
 const LANG = { Java: "#b07219", Python: "#3572A5", JavaScript: "#f1e05a", "C++": "#f34b7d", C: "#8a8a8a", Dart: "#00B4AB", CMake: "#DA3434", CSS: "#663399", HTML: "#e34c26", TypeScript: "#3178c6", Kotlin: "#A97BFF", "C#": "#178600" };
 
 // ---------- drawing helpers ----------
@@ -24,9 +24,9 @@ const text = (x, y, s, size, fill, { bold, end, mid } = {}) =>
 const sq = (x, y, s, fill, r = s * .18, extra = "") => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(s)}" height="${n1(s)}" rx="${n1(r)}" fill="${fill}"${extra}/>`;
 const pop = (delay, body, cls) => cls === "w" || cls === "o" ? `<g class="${cls}" style="animation-delay:${delay.toFixed(2)}s">${body}</g>` : body;
 // highlight wave: everything stays visible, a light passes over squares and letters and they return to their own colour
-const REST = 8, blend = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+const REST = 10, blend = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 const WAVE_CSS = `.g{animation:g ${REST}s ease-in-out infinite both}
-@keyframes g{0%,15%,100%{fill:var(--b)}6%{fill:var(--g)}}`;
+@keyframes g{0%,${120 / REST}%,100%{fill:var(--b)}${48 / REST}%{fill:var(--g)}}`;
 function wave(body, c, w, h, { delay = (x, y) => (x + y * 1.2) / (w + h * 1.2) * 2.4, glow = () => c.accent, still = () => false } = {}) {
   const dark = c === cfg.colors.dark, light = dark ? "#ffffff" : "#000000";
   const at = t => `animation-delay:${t.toFixed(2)}s`;
@@ -103,9 +103,9 @@ mkdirSync(at("./cards/"), { recursive: true });
 // 1 header: one wave runs from the top left to the bottom right. It fills in the photo and the name;
 // the next wave clears the photo and turns the name into sparkling squares; then the first one comes again.
 const WAVE = 1.9, LEAD = WAVE + .3, OUT = 1 - LEAD / LOOP; // seconds per wave; the refill follows as soon as the last corner has cleared; share of the loop when things leave
-const pc = v => `${n1(v * 100)}%`, IN = pc(LEAD / LOOP), GONE = pc(LEAD / LOOP + .06);
+const pc = v => `${n1(v * 100)}%`, IN = pc(LEAD / LOOP), FADE = .72 / LOOP, GONE = pc(LEAD / LOOP + FADE); // one square takes .72 s
 const HEADER_CSS = `<style>.w{animation:w ${LOOP}s ease-in-out infinite both}.n{opacity:0;animation:n ${LOOP}s ease-in-out infinite both}.m{animation-name:m}.o{animation:o 1s ease-out both}
-@keyframes w{0%{opacity:0;animation-timing-function:ease-out}6%,${pc(OUT)}{opacity:1;animation-timing-function:ease-out}${pc(OUT + .06)},100%{opacity:0}}
+@keyframes w{0%{opacity:0;animation-timing-function:ease-out}${pc(FADE)},${pc(OUT)}{opacity:1;animation-timing-function:ease-out}${pc(OUT + FADE)},100%{opacity:0}}
 @keyframes n{0%{opacity:0}6%{opacity:var(--o)}10%{opacity:calc(var(--o)*.35)}14%{opacity:var(--o)}${IN}{opacity:calc(var(--o)*.7)}${GONE},100%{opacity:0}}
 @keyframes m{0%{opacity:0}6%{opacity:calc(var(--o)*.5)}9%{opacity:var(--o)}13%{opacity:calc(var(--o)*.4)}16.5%,${IN}{opacity:var(--o)}${GONE},100%{opacity:0}}
 @keyframes q{0%{opacity:0}6%{opacity:calc(var(--o)*.7)}8%{opacity:calc(var(--o)*.3)}11.5%{opacity:var(--o)}15%{opacity:calc(var(--o)*.35)}${IN}{opacity:var(--o)}${GONE},100%{opacity:0}}
