@@ -90,7 +90,9 @@ const HEADER_CSS = `<style>.w{animation:w ${LOOP}s ease-in-out infinite both}.n{
 @keyframes w{0%{opacity:0}6%,${OUT * 100}%{opacity:1}${OUT * 100 + 6}%,100%{opacity:0}}
 @keyframes n{0%{opacity:0}6%{opacity:var(--o)}11%{opacity:calc(var(--o)*.35)}17%{opacity:var(--o)}24%{opacity:calc(var(--o)*.7)}30%,100%{opacity:0}}
 @keyframes m{0%{opacity:0}6%{opacity:calc(var(--o)*.5)}10%{opacity:var(--o)}16%{opacity:calc(var(--o)*.4)}21%,24%{opacity:var(--o)}30%,100%{opacity:0}}
-@keyframes o{from{opacity:0}to{opacity:1}}</style>`;
+@keyframes q{0%{opacity:0}6%{opacity:calc(var(--o)*.7)}9%{opacity:calc(var(--o)*.3)}14%{opacity:var(--o)}20%{opacity:calc(var(--o)*.35)}24%{opacity:var(--o)}30%,100%{opacity:0}}
+@keyframes r{0%{opacity:0}6%{opacity:calc(var(--o)*.35)}13%{opacity:calc(var(--o)*.8)}18%{opacity:calc(var(--o)*.3)}23%{opacity:var(--o)}30%,100%{opacity:0}}
+@keyframes o{from{opacity:0}to{opacity:1}}.q{animation-name:q}.r{animation-name:r}</style>`;
 const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.location}`, (c) => {
   const P = 368 / FACE, S = P - 1.4; let out = ""; const diag = {};
   for (let y = 0; y < FACE; y++) for (let x = 0; x < FACE; x++) {
@@ -98,6 +100,13 @@ const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.
     if (px[i + 3] < 128) continue;
     (diag[x + y >> 1] ??= []).push(sq(48 + x * P, 26 + y * P, S, "#" + [0, 1, 2].map(k => Math.min(255, Math.round(px[i + k] / 5) * 5).toString(16).padStart(2, "0")).join(""), 1.2));
   }
+  // squares that sparkle where the photo was: grouped by diagonal and by four different rhythms
+  const spark = {}, rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(4242);
+  for (let y = 0; y < FACE; y++) for (let x = 0; x < FACE; x++) {
+    const a = rnd(), b = rnd(), v = rnd(); if (a > .5) continue;
+    (spark[`${x + y >> 1},${["n", "n m", "n q", "n r"][Math.floor(v * 4)]}`] ??= []).push(sq(48 + x * P, 26 + y * P, S, mix(c.name, x / (FACE - 1)), 1.2, ` fill-opacity="${[.28, .28, .5, .5, .75, 1][Math.floor(b * 6)]}"`));
+  }
+  for (const [k, v] of Object.entries(spark)) { const [d, cls] = k.split(","); out += `<g class="${cls}" style="--o:1;animation-delay:${(d / FACE * WAVE - LEAD).toFixed(2)}s">${v.join("")}</g>`; }
   for (const [k, v] of Object.entries(diag)) out += pop(k / FACE * WAVE, v.join(""), "w");
   const empty = `<defs><pattern id="e" x="48" y="26" width="${P}" height="${P}" patternUnits="userSpaceOnUse">${sq(0, 0, S, c.squares[0], 1.2)}</pattern></defs><rect x="48" y="26" width="368" height="368" fill="url(#e)"/>`;
   const at = (x, y) => (x + y) / (cols + 8) * WAVE;
