@@ -73,6 +73,8 @@ const MIN = 27, pad = Math.max(0, MIN - nameCols) >> 1; // short names are centr
 const lit = new Set(); let cols = 1 + pad;
 for (const ch of cfg.name) { const g = (GLYPH[ch] ?? (() => { throw new Error(`Add "${ch}" to GLYPH`) })()).split(" "); g.forEach((r, y) => [...r].forEach((v, x) => v === "1" && lit.add(`${cols + x},${y + 1}`))); cols += g[0].length + 1; }
 cols = Math.max(cols, MIN);
+const xs = [...lit].map(k => +k.split(",")[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
+const mix = ([a, b], k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join(""); // name gradient
 let run = [], best = [], cur = 0;
 for (const d of gh.days) { run = d[2] ? [...run, d[0]] : []; if (run.length > best.length) best = run; }
 for (const d of gh.days.slice(0, gh.days.at(-1)[2] ? undefined : -1).reverse()) { if (!d[2]) break; cur++; }
@@ -95,7 +97,7 @@ const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.
   for (let x = 0; x < cols; x++) { let w = "";
     for (let y = 0; y < 9; y++) { const n = noise[x * 9 + y];
       base += sq(X + x * G, 31 + y * G, B, c.squares[0]); if (n) nz += sq(X + x * G, 31 + y * G, B, c.squares[n]);
-      if (lit.has(`${x},${y}`)) w += sq(X + x * G, 31 + y * G, B, c.squares[3]); }
+      if (lit.has(`${x},${y}`)) w += sq(X + x * G, 31 + y * G, B, mix(c.name, (x - x0) / (x1 - x0))); }
     if (w) word += pop(1 + x * .05, w); }
   const ty = 31 + 9 * G + 47;
   return empty + out + base + `<g class="n">${nz}</g>` + word + pop(2.4, text(X, ty, cfg.role, 24, c.text, { bold: 1 })) + pop(2.7, sq(X, ty + 23, 10, c.accent, 2) + text(X + 20, ty + 33, cfg.location, 17, c.dim));

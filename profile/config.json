@@ -40,9 +40,9 @@
     ["solved.ac", "code", "https://solved.ac/profile/nodb"]
   ],
   "colors": {
-    "light": { "card": "#F4F7FB", "border": "#D1D9E6", "text": "#0D1521", "dim": "#586374", "accent": "#0F61E6", "tile": "#E9EDF4",
+    "light": { "name": ["#E8740C", "#0C8FA0"], "card": "#F4F7FB", "border": "#D1D9E6", "text": "#0D1521", "dim": "#586374", "accent": "#0F61E6", "tile": "#E9EDF4",
       "squares": ["#DFE4EC", "#A5BFE9", "#5685D2", "#0F61E6", "#093A8A"] },
-    "dark": { "card": "#090E15", "border": "#1A2332", "text": "#F1F4F8", "dim": "#919BAC", "accent": "#5290F4", "tile": "#121821",
+    "dark": { "name": ["#FFB26B", "#4CC9D6"], "card": "#090E15", "border": "#1A2332", "text": "#F1F4F8", "dim": "#919BAC", "accent": "#5290F4", "tile": "#121821",
       "squares": ["#111A27", "#142C52", "#1C4382", "#367EF2", "#96BBF8"] }
   }
 }
