@@ -41,13 +41,10 @@ async function save(name, w, h, label, draw) {
     }
     writeFileSync(at(`./cards/${name}-${mode}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h + GAP}" width="${w}" height="${h + GAP}" role="img" aria-label="${esc(label)}"><style>${css}
 svg{font-weight:500}text{font-family:J,K,ui-monospace,monospace;white-space:pre}
-.p{animation:p ${LOOP}s infinite both}.d{animation:d ${LOOP}s infinite both}.l{animation:l ${LOOP}s infinite both}.n{opacity:0;animation:n ${LOOP}s ease-in-out infinite both}.w{animation:w ${LOOP}s ease-in-out infinite both}.o{animation:o .9s ease-out both}.g{transform-origin:0 0;animation:g ${LOOP}s infinite both}
+.p{animation:p ${LOOP}s infinite both}.d{animation:d ${LOOP}s infinite both}.l{animation:l ${LOOP}s infinite both}.g{transform-origin:0 0;animation:g ${LOOP}s infinite both}
 @keyframes p{0%{opacity:0}3%,86%{opacity:1}89%,100%{opacity:0}}
 @keyframes d{0%{opacity:0;transform:translateY(-60px)}3%,86%{opacity:1;transform:none}89%,100%{opacity:0;transform:none}}
 @keyframes l{0%{opacity:0}2%{opacity:1}86%{opacity:1}89%,100%{opacity:0}}
-@keyframes n{0%{opacity:0}9%,13%{opacity:var(--o)}25%,100%{opacity:0}}
-@keyframes w{0%{opacity:0}8%,80%{opacity:1}89%,100%{opacity:0}}
-@keyframes o{from{opacity:0}to{opacity:1}}
 @keyframes g{0%{transform:scaleY(0)}18%,86%{transform:none;opacity:1}89%{transform:none;opacity:0}100%{transform:scaleY(0);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="18" fill="${c.card}" stroke="${c.border}" stroke-width="2"/>
@@ -86,24 +83,33 @@ const jit = Array.from({ length: cols * 9 }, () => rand());
 const noise = Array.from({ length: cols * 9 }, () => rand() < .5 ? 1 + Math.floor(rand() * 3.4) : 0);
 
 mkdirSync(at("./cards/"), { recursive: true });
-// 1 header
+// 1 header: one wave runs from the top left to the bottom right. It fills in the photo and the name;
+// the next wave clears the photo and turns the name into sparkling squares; then the first one comes again.
+const WAVE = 1.9, OUT = .76; // seconds per wave, share of the loop when things start to leave
+const HEADER_CSS = `<style>.w{animation:w ${LOOP}s ease-in-out infinite both}.n{opacity:0;animation:n ${LOOP}s ease-in-out infinite both}.m{animation-name:m}.o{animation:o 1s ease-out both}
+@keyframes w{0%{opacity:0}6%,${OUT * 100}%{opacity:1}${OUT * 100 + 6}%,100%{opacity:0}}
+@keyframes n{0%{opacity:0}6%{opacity:var(--o)}11%{opacity:calc(var(--o)*.35)}17%{opacity:var(--o)}24%{opacity:calc(var(--o)*.7)}30%,100%{opacity:0}}
+@keyframes m{0%{opacity:0}6%{opacity:calc(var(--o)*.5)}10%{opacity:var(--o)}16%{opacity:calc(var(--o)*.4)}21%,24%{opacity:var(--o)}30%,100%{opacity:0}}
+@keyframes o{from{opacity:0}to{opacity:1}}</style>`;
 const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.location}`, (c) => {
-  const P = 368 / FACE, S = P - 1.4; let empty = "", out = ""; const diag = {};
+  const P = 368 / FACE, S = P - 1.4; let out = ""; const diag = {};
   for (let y = 0; y < FACE; y++) for (let x = 0; x < FACE; x++) {
     const i = (y * FACE + x) * 4;
-    if (px[i + 3] < 128) { empty += sq(48 + x * P, 26 + y * P, S, c.squares[0], 1.2); continue; }
-        (diag[x + y >> 1] ??= []).push(sq(48 + x * P, 26 + y * P, S, "#" + [0, 1, 2].map(k => Math.min(255, Math.round(px[i + k] / 5) * 5).toString(16).padStart(2, "0")).join(""), 1.2));
+    if (px[i + 3] < 128) continue;
+    (diag[x + y >> 1] ??= []).push(sq(48 + x * P, 26 + y * P, S, "#" + [0, 1, 2].map(k => Math.min(255, Math.round(px[i + k] / 5) * 5).toString(16).padStart(2, "0")).join(""), 1.2));
   }
-  for (const [k, v] of Object.entries(diag)) out += pop(k * .025, v.join(""), "o");
+  for (const [k, v] of Object.entries(diag)) out += pop(k / FACE * WAVE, v.join(""), "w");
+  const empty = `<defs><pattern id="e" x="48" y="26" width="${P}" height="${P}" patternUnits="userSpaceOnUse">${sq(0, 0, S, c.squares[0], 1.2)}</pattern></defs><rect x="48" y="26" width="368" height="368" fill="url(#e)"/>`;
+  const at = (x, y) => (x + y) / (cols + 8) * WAVE;
   const X = 474, G = 754 / cols, B = G - 3.2;
   let base = "", nz = "", word = "";
   for (let x = 0; x < cols; x++) { let w = "";
     for (let y = 0; y < 9; y++) { const n = noise[x * 9 + y];
-      base += sq(X + x * G, 31 + y * G, B, c.squares[0]); if (n) nz += sq(X + x * G, 31 + y * G, B, mix(c.name, Math.min(1, Math.max(0, (x - x0) / (x1 - x0)))), undefined, ` class="n" style="--o:${[0, .28, .5, .75, 1][n]};animation-delay:${(jit[x * 9 + y] * 1.5).toFixed(2)}s"`);
-      if (lit.has(`${x},${y}`)) w += sq(X + x * G, 31 + y * G, B, mix(c.name, (x - x0) / (x1 - x0)), undefined, ` class="w" style="animation-delay:${(1.7 + (x - x0) * .06 + jit[x * 9 + y] * .35).toFixed(2)}s"`); }
+      base += sq(X + x * G, 31 + y * G, B, c.squares[0]); if (n) nz += sq(X + x * G, 31 + y * G, B, mix(c.name, Math.min(1, Math.max(0, (x - x0) / (x1 - x0)))), undefined, ` class="${jit[x * 9 + y] < .5 ? "n" : "n m"}" style="--o:${[0, .28, .5, .75, 1][n]};animation-delay:${(at(x, y) + LOOP * OUT).toFixed(2)}s"`);
+      if (lit.has(`${x},${y}`)) w += sq(X + x * G, 31 + y * G, B, mix(c.name, (x - x0) / (x1 - x0)), undefined, ` class="w" style="animation-delay:${at(x, y).toFixed(2)}s"`); }
     word += w; }
   const ty = 31 + 9 * G + 47;
-  return empty + out + base + nz + word + pop(1.2, text(X, ty, cfg.role, 24, c.text, { bold: 1 }), "o") + pop(2.7, sq(X, ty + 23, 10, c.accent, 2) + text(X + 20, ty + 33, cfg.location, 17, c.dim), "o");
+  return HEADER_CSS + empty + out + base + nz + word + pop(.6, text(X, ty, cfg.role, 24, c.text, { bold: 1 }), "o") + pop(.9, sq(X, ty + 23, 10, c.accent, 2) + text(X + 20, ty + 33, cfg.location, 17, c.dim), "o");
 });
 // 2 about
 const aboutH = 88 + cfg.about.length * 46 + 14;
