@@ -96,7 +96,7 @@ const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.
   let base = "", nz = "", word = "";
   for (let x = 0; x < cols; x++) { let w = "";
     for (let y = 0; y < 9; y++) { const n = noise[x * 9 + y];
-      base += sq(X + x * G, 31 + y * G, B, c.squares[0]); if (n) nz += sq(X + x * G, 31 + y * G, B, c.squares[n]);
+      base += sq(X + x * G, 31 + y * G, B, c.squares[0]); if (n) nz += sq(X + x * G, 31 + y * G, B, mix(c.name, Math.min(1, Math.max(0, (x - x0) / (x1 - x0)))), undefined, ` opacity="${[0, .28, .5, .75, 1][n]}"`);
       if (lit.has(`${x},${y}`)) w += sq(X + x * G, 31 + y * G, B, mix(c.name, (x - x0) / (x1 - x0))); }
     if (w) word += pop(1 + x * .05, w); }
   const ty = 31 + 9 * G + 47;
