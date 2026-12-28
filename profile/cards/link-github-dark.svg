@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 88" width="300" height="88" role="img" aria-label="GitHub"><style>@font-face{font-family:J;font-weight:800;src:url(data:font/woff2;base64,d09GMgABAAAAAAPsABAAAAAAB9wAAAOQAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGiIbHhxaBmA/U1RBVEwATBEICoN8gygLFgABNgIkAygEIAWEUAcgDAcbWgZRVFB2kH1xYBvTHqoh8gBrvN29IjICNIVFXcTayxUD68AM0fJFPgURn1df/ZJVZkl86QTYVxmzOGd2NXV7yyCZFJArjig9UNRuf2LLOIwhzuVsuT3ggryL0WqzGYrXDW0BigH6v6y/8N+fyskWXQ8DngvFOCDZbbEfe6WxphWoBr1Q56BeKRihXkACyh2mVwOVdO1LBLAFAATBGkEAASTiwMD3HSktP11BRwcwAyCEVMVS0WcPQR/SgDRqcMwywIwAQ6t07cFc0BVguovanCUKuZ/WVTMtEAtQk1UzgJp5szSnP4WAAhsatbCzegNwkgpq/f1/FcVbEhsIWfHgBqhwdRsEsnD0b1WAKwWEUgM6mKgBnS5xNQcEVzoaghJHAARQAGKlBYJ6Dy0QAAVogCsNAVzpZAIDaxSKSpRFBVSgLJh+q1rSHAIAAAhixgEAAwBXYA3MBLYCnsAVAAiCMiNmBEFCbT3sDRfno4vU9etieeOGqa9dw/O8UWfROGfqCyIuE3H1qmlQadzcXN+6LqcBPojHlDuKxgRd3qRPiORxys6jQBwzCS1IKTFxkbhcukE4wkQw9xg1Tpn6zFJ+tUudl7xw3HmOOJtoc/jSc1sXp5fktoLJ6qquhWerkvmxdq04u2Z6jH3RZt8o6DpCHS9Ge3RNZ3F7vudGz/nZjvSN6XCb0rtORXBIp1nnsvn6HxJcEdxV2rBN39ZT27A+E0dFn2+Mjjlfj7o/BX4fronHPdZNSFq+ciJmoxYtGr2ZNWHWkvlLzk049yYubv4EGnuwBnSsN79ue2d01Ml23fn1rGH9aawom2KoTc3/2REqHAvAEhvXfasBUA5UouZVfiKAStfDL3k/a+GQ+03XtJeAO5fXLwav3774+Ve+jG7T/gJLFAACPzOhmiHYX1YgNBlDNeOdYiNqId9ghahngMsIYDALa/ZiiUDznoYCTExGQ3Qb4KgYOwi+3oPCnoegkWst6MQaCBZ4ay5aEi1VImBLJFjhzB0csMUI3hEDaCDgIXx7iHBZmLUfFCMWAi7uQbAYTOhAQAuUXxZf4izgC7Q0IBgUFxG7E2IJC4SVlSxesiRJ7PFsrJTVGdZKjmoLQ+WTp/kVji4FQn+xi7msZIk9CtTohokFTEb1xHPOJjBWf4ooyBSIJbIidYRQKDGQIEEHFjI8hWprI+DpKFi24266RqPRZk4fCNUHxbynTwMAAAA=)}
 svg{font-weight:500}text{font-family:J,K,ui-monospace,monospace;white-space:pre}
-.p{animation:p 13s infinite both}.d{animation:d 13s infinite both}.l{animation:l 13s infinite both}.n{opacity:0;animation:n 13s infinite both}.g{transform-origin:0 0;animation:g 13s infinite both}
+.p{animation:p 13s infinite both}.d{animation:d 13s infinite both}.l{animation:l 13s infinite both}.n{opacity:0;animation:n 13s ease-in-out infinite both}.w{animation:w 13s ease-in-out infinite both}.o{animation:o .9s ease-out both}.g{transform-origin:0 0;animation:g 13s infinite both}
 @keyframes p{0%{opacity:0}3%,86%{opacity:1}89%,100%{opacity:0}}
 @keyframes d{0%{opacity:0;transform:translateY(-60px)}3%,86%{opacity:1;transform:none}89%,100%{opacity:0;transform:none}}
 @keyframes l{0%{opacity:0}2%{opacity:1}86%{opacity:1}89%,100%{opacity:0}}
-@keyframes n{0%,4%{opacity:1}14%,100%{opacity:0}}
+@keyframes n{0%{opacity:0}9%,13%{opacity:var(--o)}25%,100%{opacity:0}}
+@keyframes w{0%{opacity:0}8%,80%{opacity:1}89%,100%{opacity:0}}
+@keyframes o{from{opacity:0}to{opacity:1}}
 @keyframes g{0%{transform:scaleY(0)}18%,86%{transform:none;opacity:1}89%{transform:none;opacity:0}100%{transform:scaleY(0);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 <rect x="1" y="1" width="298" height="76" rx="18" fill="#090E15" stroke="#1A2332" stroke-width="2"/>
