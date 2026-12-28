@@ -85,7 +85,7 @@ const noise = Array.from({ length: cols * 9 }, () => rand() < .5 ? 1 + Math.floo
 mkdirSync(at("./cards/"), { recursive: true });
 // 1 header: one wave runs from the top left to the bottom right. It fills in the photo and the name;
 // the next wave clears the photo and turns the name into sparkling squares; then the first one comes again.
-const WAVE = 1.9, OUT = .76; // seconds per wave, share of the loop when things start to leave
+const WAVE = 1.9, OUT = .76, LEAD = LOOP * (1 - OUT); // seconds per wave, share of the loop when things leave, sparkle time before the name
 const HEADER_CSS = `<style>.w{animation:w ${LOOP}s ease-in-out infinite both}.n{opacity:0;animation:n ${LOOP}s ease-in-out infinite both}.m{animation-name:m}.o{animation:o 1s ease-out both}
 @keyframes w{0%{opacity:0}6%,${OUT * 100}%{opacity:1}${OUT * 100 + 6}%,100%{opacity:0}}
 @keyframes n{0%{opacity:0}6%{opacity:var(--o)}11%{opacity:calc(var(--o)*.35)}17%{opacity:var(--o)}24%{opacity:calc(var(--o)*.7)}30%,100%{opacity:0}}
@@ -98,15 +98,15 @@ const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.
     if (px[i + 3] < 128) continue;
     (diag[x + y >> 1] ??= []).push(sq(48 + x * P, 26 + y * P, S, "#" + [0, 1, 2].map(k => Math.min(255, Math.round(px[i + k] / 5) * 5).toString(16).padStart(2, "0")).join(""), 1.2));
   }
-  for (const [k, v] of Object.entries(diag)) out += pop(k / FACE * WAVE, v.join(""), "w");
+  for (const [k, v] of Object.entries(diag)) out += pop(LEAD + k / FACE * WAVE, v.join(""), "w");
   const empty = `<defs><pattern id="e" x="48" y="26" width="${P}" height="${P}" patternUnits="userSpaceOnUse">${sq(0, 0, S, c.squares[0], 1.2)}</pattern></defs><rect x="48" y="26" width="368" height="368" fill="url(#e)"/>`;
   const at = (x, y) => (x + y) / (cols + 8) * WAVE;
   const X = 474, G = 754 / cols, B = G - 3.2;
   let base = "", nz = "", word = "";
   for (let x = 0; x < cols; x++) { let w = "";
     for (let y = 0; y < 9; y++) { const n = noise[x * 9 + y];
-      base += sq(X + x * G, 31 + y * G, B, c.squares[0]); if (n) nz += sq(X + x * G, 31 + y * G, B, mix(c.name, Math.min(1, Math.max(0, (x - x0) / (x1 - x0)))), undefined, ` class="${jit[x * 9 + y] < .5 ? "n" : "n m"}" style="--o:${[0, .28, .5, .75, 1][n]};animation-delay:${(at(x, y) + LOOP * OUT).toFixed(2)}s"`);
-      if (lit.has(`${x},${y}`)) w += sq(X + x * G, 31 + y * G, B, mix(c.name, (x - x0) / (x1 - x0)), undefined, ` class="w" style="animation-delay:${at(x, y).toFixed(2)}s"`); }
+      base += sq(X + x * G, 31 + y * G, B, c.squares[0]); if (n) nz += sq(X + x * G, 31 + y * G, B, mix(c.name, Math.min(1, Math.max(0, (x - x0) / (x1 - x0)))), undefined, ` class="${jit[x * 9 + y] < .5 ? "n" : "n m"}" style="--o:${[0, .28, .5, .75, 1][n]};animation-delay:${at(x, y).toFixed(2)}s"`);
+      if (lit.has(`${x},${y}`)) w += sq(X + x * G, 31 + y * G, B, mix(c.name, (x - x0) / (x1 - x0)), undefined, ` class="w" style="animation-delay:${(LEAD + at(x, y)).toFixed(2)}s"`); }
     word += w; }
   const ty = 31 + 9 * G + 47;
   return HEADER_CSS + empty + out + base + nz + word + pop(.6, text(X, ty, cfg.role, 24, c.text, { bold: 1 }), "o") + pop(.9, sq(X, ty + 23, 10, c.accent, 2) + text(X + 20, ty + 33, cfg.location, 17, c.dim), "o");
