@@ -24,12 +24,12 @@ const text = (x, y, s, size, fill, { bold, end, mid } = {}) =>
 const sq = (x, y, s, fill, r = s * .18, extra = "") => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(s)}" height="${n1(s)}" rx="${n1(r)}" fill="${fill}"${extra}/>`;
 const pop = (delay, body, cls) => cls === "w" || cls === "o" ? `<g class="${cls}" style="animation-delay:${delay.toFixed(2)}s">${body}</g>` : body;
 // highlight wave: everything stays visible, a light passes over squares and letters and they return to their own colour
-const REST = 10, blend = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+const REST = LOOP, blend = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 const WAVE_CSS = `.g{animation:g ${REST}s ease-in-out infinite both}
 @keyframes g{0%,${120 / REST}%,100%{fill:var(--b)}${48 / REST}%{fill:var(--g)}}`;
 function wave(body, c, w, h, { delay = (x, y) => (x + y * 1.2) / (w + h * 1.2) * 2.4, glow = () => c.accent, still = () => false } = {}) {
   const dark = c === cfg.colors.dark, light = dark ? "#ffffff" : "#000000";
-  const at = t => `animation-delay:${t.toFixed(2)}s`;
+  const at = t => `animation-delay:${(LOOP * OUT + t).toFixed(2)}s`; // together with the photo and the name leaving
   return body.replace(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"([^>]*?) fill="(#\w{6})"/g, (m, x, y, rw, rh, rest, f) => {
     const tile = +rw === 141, empty = f === c.squares[0]; if (!tile && (+rw > 30 || +rh > 30)) return m;
     const to = tile ? blend(f, c.accent, .3) : empty ? blend(f, c.accent, .28) : dark && c.squares.includes(f) ? blend(f, blend(c.squares[4], "#ffffff", .45), .85) : dark ? blend(f, "#ffffff", .62) : blend(f, "#ffffff", .5);
@@ -143,8 +143,9 @@ const log = cfg.about.flatMap((b, g) => [...b.items.map(([t, d], n) => ({ g, t, 
 const aboutH = 100 + (log.length - 1) * 46 + 42;
 const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(b => `${b.date} ${b.title} (${b.items.map(i => `${i[1]} ${i[0]}`).join(", ")})`).join("; "), (c, mode) => {
   const Y = i => 100 + i * 46, MX = 57, BX = 99, col = g => c.branches[g % c.branches.length];
-  // the graph is always there. One soft band of light glides up behind a stencil of its lines and squares, at a steady speed
-  const CLIMB = 5, MOVE = 3.5, BAND = 190, shape = [], squares = [];
+  // the graph is always there. One soft band of light glides down behind a stencil of its lines and squares,
+  // passing every height at the same moment and speed as the light on the text next to it
+  const SPEED = (1280 + aboutH * 1.2) / 2.88, RISE = SPEED * .48, FALL = SPEED * .72, shape = [], squares = [];
   const solid = (d, color) => { shape.push(d); return `<path d="${d}" fill="none" stroke="${color}" stroke-width="3"/>`; };
   const dot = (i, x, size, fill, stroke) => { const a = `x="${x - size / 2}" y="${Y(i) - size / 2}" width="${size}" height="${size}" rx="${size / 4.3}"`;
     squares.push(`<rect class="b" ${a} ${i ? 'fill="#999"' : 'fill="#000" stroke="#999" stroke-width="3"'}/>`); return `<rect class="b" ${a} fill="${fill}"${stroke}/>`; };
@@ -159,11 +160,11 @@ const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(b => `
     const node = main ? dot(i, MX, 18, c.accent, "") : dot(i, BX, 14, i ? col(g) : c.card, ` stroke="${col(g)}" stroke-width="3"`);
     o += pop(0, node + l + text(x, y, t, main ? 20.5 : 19.5, c.text, { bold: main }) + text(1236, y, d, 17, main ? c.text : c.dim, { end: 1 }), "l");
   });
-  const lo = Y(log.length - 1) + 12, hi = Y(0) - 12, all = shape.join("");
-  const light = `<defs><linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="${mode === "dark" ? .95 : .62}"/><stop offset=".45" stop-color="#fff" stop-opacity="${mode === "dark" ? .5 : .34}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  const top = -SPEED * .48 - 80 / 1.2 - FALL, travel = aboutH - top, all = shape.join(""); // band position when the wave sets off
+  const light = `<defs><linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity="${mode === "dark" ? .42 : .28}"/><stop offset=".6" stop-color="#fff" stop-opacity="${mode === "dark" ? .95 : .62}"/><stop offset=".8" stop-color="#fff" stop-opacity="${mode === "dark" ? .42 : .28}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <mask id="s" maskUnits="userSpaceOnUse" x="20" y="60" width="110" height="${aboutH - 60}"><path d="${all}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="11"/><path d="${all}" fill="none" stroke="#fff" stroke-width="3.2"/>${squares.join("")}</mask></defs>
-<g mask="url(#s)"><rect class="u" x="20" y="${lo}" width="110" height="${BAND}" fill="url(#u)"/></g>`;
-  return `<style>.u{animation:u ${CLIMB}s linear infinite}@keyframes u{0%{transform:none}${MOVE / CLIMB * 100}%,100%{transform:translateY(-${lo - hi + BAND}px)}}</style>` + head(c, "about", "git log --graph --all") + lines + o + light;
+<g mask="url(#s)"><rect class="u" x="20" y="${n1(top)}" width="110" height="${n1(RISE + FALL)}" fill="url(#u)"/></g>`;
+  return `<style>.u{animation:u ${REST}s linear ${n1(LOOP * OUT)}s infinite both}@keyframes u{0%{transform:none}${n1(travel / SPEED / REST * 100)}%,100%{transform:translateY(${n1(travel)}px)}}</style>` + head(c, "about", "git log --graph --all") + lines + o + light;
 }, c => ({ glow: (x, y) => y < 60 ? c.accent : c.branches[log[Math.min(log.length - 1, Math.max(0, Math.round((y - 107) / 46)))].g % c.branches.length] }));
 // 3 stack
 const rows = Math.ceil(cfg.stack.length / 8);
