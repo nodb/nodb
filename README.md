@@ -228,7 +228,7 @@ Deep Q-Network(DQN)을 적용한 2048 게임 │ 개인 프로젝트
 </details>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/records-dark.svg"><img src="./profile/cards/records-light.svg" width="100%" alt="서울과학기술대학교 컴퓨터공학과 2019.03 – 2025.02, 삼성청년SW·AI아카데미 (SSAFY) 2025.01 – 2025.12, NETWORK LEADER 백엔드 멘토 2023.03 – 2025.02, SSAFY 공통 프로젝트 우수상 1등 2025.08, 핀테크 지식재산 퀴즈 경진대회 IT분야 동상 2024.12, 정보처리기사 2024.06, SQLD 2025.04, 삼성 SW 역량테스트 A형, 컴퓨터활용능력 1급, OPIc IM2"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/records-dark.svg"><img src="./profile/cards/records-light.svg" width="100%" alt="서울과학기술대학교 컴퓨터공학과 2019.03 – 2025.02, 삼성청년SW·AI아카데미 (SSAFY) 2025.01 – 2025.12, NETWORK LEADER 백엔드 멘토 2023.03 – 2025.02, SSAFY 공통 프로젝트 우수상 1등 2025.08, 핀테크 지식재산 퀴즈 경진대회 IT분야 동상 2024.12, 정보처리기사 2024.06, SQLD 2025.04, 삼성 SW 역량테스트 A형"></picture>
 <a href="https://github.com/nodb?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-github-dark.svg"><img src="./profile/cards/link-github-light.svg" width="23%" alt="GitHub"></picture></a>
 <a href="https://solved.ac/profile/nodb"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-solvedac-dark.svg"><img src="./profile/cards/link-solvedac-light.svg" width="23%" alt="solved.ac"></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/footer-dark.svg"><img src="./profile/cards/footer-light.svg" width="100%" alt="git push origin main: Everything up-to-date"></picture>
