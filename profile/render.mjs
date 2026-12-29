@@ -93,7 +93,7 @@ const lit = new Set(); let cols = 1 + pad;
 for (const ch of cfg.name) { const g = (GLYPH[ch] ?? (() => { throw new Error(`Add "${ch}" to GLYPH`) })()).split(" "); g.forEach((r, y) => [...r].forEach((v, x) => v === "1" && lit.add(`${cols + x},${y + 1}`))); cols += g[0].length + 1; }
 cols = Math.max(cols, MIN);
 const xs = [...lit].map(k => +k.split(",")[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
-const mix = ([a, b], k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join(""); // name gradient
+const mix = (stops, t) => { const n = stops.length - 1, i = Math.min(n - 1, Math.floor(t * n)), k = t * n - i, a = stops[i], b = stops[i + 1]; return "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join(""); }; // name gradient
 let run = [], best = [], cur = 0;
 for (const d of gh.days) { run = d[2] ? [...run, d[0]] : []; if (run.length > best.length) best = run; }
 for (const d of gh.days.slice(0, gh.days.at(-1)[2] ? undefined : -1).reverse()) { if (!d[2]) break; cur++; }
@@ -115,13 +115,15 @@ const HEADER_CSS = `<style>.w{animation:w ${LOOP}s ease-in-out infinite both}.n{
 @keyframes q{0%{opacity:0}6%{opacity:calc(var(--o)*.7)}8%{opacity:calc(var(--o)*.3)}11.5%{opacity:var(--o)}15%{opacity:calc(var(--o)*.35)}${IN}{opacity:var(--o)}${GONE},100%{opacity:0}}
 @keyframes r{0%{opacity:0}6%{opacity:calc(var(--o)*.35)}10.5%{opacity:calc(var(--o)*.8)}14%{opacity:calc(var(--o)*.3)}${IN}{opacity:var(--o)}${GONE},100%{opacity:0}}
 @keyframes o{from{opacity:0}to{opacity:1}}.q{animation-name:q}.r{animation-name:r}</style>`;
-const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.location}`, (c) => {
+const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.location}`, (c, mode) => {
   c = { ...c, squares: c.headerSquares ?? c.squares };
-  const P = 368 / FACE, S = P - 1.4; let out = ""; const diag = {};
+  // on a light card pale gaps wash the photo out, so there the gaps are thinner and the colors deeper
+  const pale = mode === "light", P = 368 / FACE, S = P - 1.4, F = pale ? P - .6 : S;
+  const tone = rgb => pale ? rgb.map(q => 255 * (q / 255) ** 1.35) : rgb; let out = ""; const diag = {};
   for (let y = 0; y < FACE; y++) for (let x = 0; x < FACE; x++) {
     const i = (y * FACE + x) * 4;
     if (px[i + 3] < 128) continue;
-    (diag[x + y >> 1] ??= []).push(sq(48 + x * P, 26 + y * P, S, "#" + [0, 1, 2].map(k => Math.min(255, Math.round(px[i + k] / 5) * 5).toString(16).padStart(2, "0")).join(""), 1.2));
+    (diag[x + y >> 1] ??= []).push(sq(48 + x * P, 26 + y * P, F, "#" + tone([...px.subarray(i, i + 3)]).map(q => Math.min(255, Math.round(q / 5) * 5).toString(16).padStart(2, "0")).join(""), 1.2));
   }
   // squares that sparkle where the photo was: grouped by diagonal and by four different rhythms
   const spark = {}, rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(4242);

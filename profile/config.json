@@ -203,7 +203,7 @@
     ["solved.ac", "code", "https://solved.ac/profile/nodb"]
   ],
   "colors": {
-    "light": { "branches": ["#00A3D1", "#00B34A", "#FF6A00"], "branchText": ["#007FA8", "#008A3A", "#DB4A00"], "branchBand": ["#C9EFFB", "#C6F2D6", "#FFE0C7"], "name": ["#E8740C", "#0C8FA0"], "card": "#F4F7FB", "border": "#D1D9E6", "text": "#0D1521", "dim": "#586374", "accent": "#0F61E6", "tile": "#E9EDF4",
+    "light": { "branches": ["#00A3D1", "#00B34A", "#FF6A00"], "branchText": ["#007FA8", "#008A3A", "#DB4A00"], "branchBand": ["#C9EFFB", "#C6F2D6", "#FFE0C7"], "name": ["#FF6A00", "#FFAE00", "#B4D600", "#3AC556", "#00B59B", "#00A3D1"], "card": "#F4F7FB", "border": "#D1D9E6", "text": "#0D1521", "dim": "#586374", "accent": "#0F61E6", "tile": "#E9EDF4",
       "squares": ["#DFE4EC", "#A8CBFF", "#4F95FF", "#0F61E6", "#0A3DB0"],
       "headerSquares": ["#DFE4EC", "#A5BFE9", "#5685D2", "#0F61E6", "#093A8A"] },
     "dark": { "branches": ["#0CC4E3", "#1FD15F", "#FF8412"], "name": ["#FFB26B", "#4CC9D6"], "card": "#090E15", "border": "#1A2332", "text": "#F1F4F8", "dim": "#919BAC", "accent": "#5290F4", "tile": "#121821",
