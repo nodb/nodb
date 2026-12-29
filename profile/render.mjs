@@ -267,7 +267,7 @@ for (const d of cfg.details) {
     const widths = d.links.length > 1 ? [16, 17] : [33]; let px = 0, row = ""; // percent of the card; the link pieces are the clickable ones
     for (const [i, [label, url]] of d.links.entries()) { row += link(await piece(`-l${i + 1}`, `${d.name} ${label}`, px * 12.8, widths[i] * 12.8, cuts[1], cuts[2]), url, `${widths[i]}%`, "top"); px += widths[i]; }
     row += pic(await piece("-r", "", px * 12.8, (100 - px) * 12.8, cuts[1], cuts[2]), `${100 - px}%`, "top");
-    html.push(row, link(await piece("-z", `${d.name} 화면`, 0, 1280, cuts[2], H), d.image, "100%", "top"));
+    html.push(row, pic(await piece("-z", `${d.name} 화면`, 0, 1280, cuts[2], H), "100%", "top"));
   } else html.push(pic(await piece("", full, 0, 1280, 0, H), "100%", "top"));
   details.push(...html);
 }
