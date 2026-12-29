@@ -204,16 +204,21 @@ const streak = await save("streak", 1280, 292, `${total} contributions in the la
   return o + [[num(total), "contributions"], [`${best.length} days`, best.length ? `longest ${dot(best[0])} – ${dot(best.at(-1))}` : "longest"], cur ? [`${cur} days`, "current streak"] : [`${active} days`, "active days"]]
     .map(([v, k], i) => pop(.5 + i * .3, sq(1010, 62 + i * 68, 5, c.accent, 2, "").replace(/height="5"/, 'height="46"') + text(1030, 85 + i * 68, v, 27, c.text, { bold: 1 }) + text(1030, 107 + i * 68, k, 15.5, c.dim))).join("");
 });
-// 7 projects
+// 7 projects, colored like the branch of the about card that each one started on
+const era = period => {
+  const g = Math.max(0, cfg.about.findIndex(b => b.date <= period.slice(0, 7))), hue = c => c.branches[g % c.branches.length];
+  return { hue, tint: c => ({ ...c, accent: hue(c), tile: blend(c.tile, hue(c), .13), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) }) };
+};
 const pHead = await save("projects", 1280, 72, "Projects", c => head(c, "projects", `ls ~/projects  ${cfg.projects.length}`));
 const projects = [];
-for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save(`project-${i + 1}`, 635, 218, `${p.name} (${p.period}): ${p.text}. ${[p.language, ...p.tags].join(", ")}`, c => {
+for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save(`project-${i + 1}`, 635, 218, `${p.name} (${p.period}): ${p.text}. ${[p.language, ...p.tags].join(", ")}`, base => {
+  const c = era(p.period).tint(base);
   let o = pop(.1, sq(40, 32, 15, c.accent, 3) + text(68, 47, p.name, 25, c.text, { bold: 1 })) + text(595, 46, p.period, 16, c.dim, { end: 1 });
   o += wrap(p.text, 19.5, 555).map((l, k) => pop(.4 + k * .2, text(40, 90 + k * 30, l, 19.5, c.text))).join("");
   let x = 40; const y = 170; o += pop(.9, `<circle cx="${x + 7}" cy="${y + 13}" r="7" fill="${LANG[p.language]}"/>` + text(x + 22, y + 19, p.language, 16, c.dim)); x += 22 + width(p.language, 16) + 18;
   p.tags.forEach((t, k) => { const w = width(t, 15) + 24; o += pop(1.1 + k * .15, `<rect x="${n1(x)}" y="${y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(x + 12, y + 19, t, 15, c.text)); x += w + 9; });
   return o + (p.link ? text(595, y + 19, "open ->", 15.5, c.accent, { end: 1, bold: 1 }) : text(595, y + 19, "private", 15.5, c.dim, { end: 1 }));
-}, undefined, [i % 2 ? -5 : 0, 0, 640, 228]) });
+}, c => ({ glow: () => era(p.period).hue(c) }), [i % 2 ? -5 : 0, 0, 640, 228]) });
 // 7b fold-out details: one card per project, with the title in a band at the top
 const slug = s => createHash("sha1").update(s).digest("hex").slice(0, 6);
 const fold = await save("fold", 1280, 72, "프로젝트 상세 설명 펼치기 / 접기", c => head(c, "details", `cat ~/projects/*.md  ${cfg.details.length}`) + text(1212, 43, "프로젝트 상세 설명 펼치기 / 접기", 17, c.accent, { bold: 1, end: 1 }) +
@@ -250,9 +255,7 @@ for (const d of cfg.details) {
     H = Y + h + 40; }
   cuts.push(H);
   const full = `${d.name}: ${d.summary}. 기간: ${d.period}. ${facts.map(f => `${f[0]}: ${f[1].join(" ")}`).join(". ")}. 기술: ${d.tech.join(", ")}. 상세: ${d.items.join(". ")}`;
-  // colored like the branch of the about card that the project started on
-  const era = Math.max(0, cfg.about.findIndex(b => b.date <= d.period.slice(0, 7))), hue = c => c.branches[era % c.branches.length];
-  const tint = c => ({ ...c, accent: hue(c), tile: blend(c.tile, hue(c), .13), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) });
+  const { hue, tint } = era(d.period);
   const piece = (tag, label, x, w, y0, y1) => save(`detail-${id}${tag}`, 1280, H, label, c => parts.filter(p => p.x1 > x && p.x0 < x + w && p.y1 > y0 && p.y0 < y1).map(p => p.draw(tint(c))).join(""), c => ({ glow: () => hue(c) }), [x, y0, w, y1 - y0 + (y1 === H ? GAP * 2 : 0)]);
   const html = [];
   if (d.links.length) {
