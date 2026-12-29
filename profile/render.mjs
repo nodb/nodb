@@ -1,5 +1,5 @@
 // config.json + github.json + avatar.png -> cards/*.svg and ../README.md
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import subsetFont from "subset-font";
@@ -50,7 +50,7 @@ function wrap(s, size, max) {
   for (const w of s.split(" ")) { const t = (lines.at(-1) + " " + w).trim(); width(t, size) > max && lines.at(-1) ? lines.push(w) : lines[lines.length - 1] = t; }
   return lines;
 }
-async function save(name, w, h, label, draw, fx) {
+async function save(name, w, h, label, draw, fx, view = [0, 0, w, h + GAP]) {
   for (const mode of ["light", "dark"]) {
     const c = cfg.colors[mode], raw = draw(c, mode), body = name === "header" ? raw : wave(raw, c, w, h, fx?.(c));
     const used = { 500: "", 800: "" };
@@ -60,7 +60,7 @@ async function save(name, w, h, label, draw, fx) {
       const chars = [...new Set(used[weight])].filter(ch => wide(ch) === (fam === "K")).join("");
       if (chars) css += `@font-face{font-family:${fam};font-weight:${weight};src:url(data:font/woff2;base64,${(await subsetFont(buf, chars, { targetFormat: "woff2" })).toString("base64")})}`;
     }
-    writeFileSync(at(`./cards/${name}-${mode}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h + GAP}" width="${w}" height="${h + GAP}" role="img" aria-label="${esc(label)}"><style>${css}
+    writeFileSync(at(`./cards/${name}-${mode}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view.join(" ")}" width="${view[2]}" height="${view[3]}" role="img" aria-label="${esc(label)}"><style>${css}
 svg{font-weight:500}text{font-family:J,K,ui-monospace,monospace;white-space:pre}
 ${name === "header" ? "" : WAVE_CSS}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
@@ -79,6 +79,9 @@ const icon = (key, x, y, size, c) => {
   const onDark = c.card === cfg.colors.dark.card, fill = (onDark && lum < 70) || (!onDark && lum > 185) ? c.text : "#" + i.hex;
   return `<path transform="translate(${x} ${y}) scale(${s})" fill="${fill}" d="${i.path}"/>`;
 };
+
+const pic = ({ name, label }, w, align) => `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${name}-dark.svg"><img src="./profile/cards/${name}-light.svg" width="${w}"${align ? ` align="${align}"` : ""} alt="${esc(label)}"></picture>`;
+const link = (p, url, w, align) => url ? `<a href="${url}">${pic(p, w, align)}</a>` : pic(p, w, align);
 
 // ---------- data ----------
 const FACE = 56;
@@ -99,7 +102,7 @@ const rand = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(77);
 const jit = Array.from({ length: cols * 9 }, () => rand());
 const noise = Array.from({ length: cols * 9 }, () => rand() < .5 ? 1 + Math.floor(rand() * 3.4) : 0);
 
-mkdirSync(at("./cards/"), { recursive: true });
+rmSync(at("./cards/"), { recursive: true, force: true }); mkdirSync(at("./cards/"), { recursive: true });
 // 1 header: one wave runs from the top left to the bottom right. It fills in the photo and the name;
 // the next wave clears the photo and turns the name into sparkling squares; then the first one comes again.
 const WAVE = 1.9, LEAD = WAVE + .3, OUT = 1 - LEAD / LOOP; // seconds per wave; the refill follows as soon as the last corner has cleared; share of the loop when things leave
@@ -218,25 +221,44 @@ const details = [];
 for (const d of cfg.details) {
   const id = slug(d.name), nameW = width(d.name, 21);
   const title = await save(`detail-${id}-title`, 1280, 64, `${d.name}: ${d.summary}`, c => sq(40, 26, 13, c.accent, 2) + text(63, 40, d.name, 21, c.text, { bold: 1 }) + text(63 + nameW + 18, 40, d.summary, 18, c.dim) + text(1240, 40, d.period, 16.5, c.dim, { end: 1 }));
-  // left: facts, right: what was done
-  const facts = [["유형", d.kind], ["기간", d.period], ["역할", d.role], ["수상", d.award]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, 17.5, 270)]);
-  const chips = []; let cx = 0, cy = 0;
-  for (const t of d.tech) { const lines = wrap(t, 15, 300), w = Math.max(...lines.map(l => width(l, 15))) + 24; if (cx + w > 345) { cx = 0; cy += 35; } chips.push([t, cx, cy, w]); cx += w + 8; }
-  const items = d.items.map(t => wrap(t, 18, 768));
-  const factsH = facts.reduce((a, f) => a + f[1].length * 26 + 8, 0), leftH = factsH + 34 + cy + 27, rightH = 34 + items.reduce((a, l) => a + l.length * 28 + 9, 0) - 9;
-  const card = await save(`detail-${id}`, 1280, Math.round(40 + Math.max(leftH, rightH) + 34), `${d.name}. ${facts.map(f => `${f[0]}: ${f[1].join(" ")}`).join(". ")}. 기술: ${d.tech.join(", ")}. 상세: ${d.items.join(". ")}`, c => {
-    let o = "", y = 56;
-    for (const [k, lines] of facts) { o += text(40, y, k, 16, c.accent, { bold: 1 }); for (const l of lines) { o += text(94, y, l, 17.5, c.text); y += 26; } y += 8; }
-    o += text(40, y + 4, "기술", 16, c.accent, { bold: 1 }); y += 20;
-    for (const [t, x, dy, w] of chips) o += `<rect x="${n1(40 + x)}" y="${y + dy}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(52 + x, y + dy + 19, t, 15, c.text);
-    o += `<path d="M418 38V${n1(40 + Math.max(leftH, rightH))}" stroke="${c.border}" stroke-width="2"/>` + text(452, 56, "프로젝트 상세", 16, c.accent, { bold: 1 }); y = 92;
-    for (const lines of items) { o += sq(452, y - 13, 11, c.squares[3], 2.5); for (const l of lines) { o += text(476, y, l, 18, c.text); y += 28; } y += 9; }
-    return o;
-  });
-  details.push({ ...d, title, card });
+  // left: facts, tools and links; right: what was done; bottom: a screenshot. Everything is placed once on one big card...
+  const facts = [["유형", d.kind], ["기간", d.period], ["역할", d.role], ["수상", d.award], ["저장소", d.links.length ? "" : "비공개"]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, 17.5, 278)]);
+  const parts = [], put = (x0, x1, y0, y1, draw) => parts.push({ x0, x1, y0, y1, draw }), line = (x, y, t, size, col, o) => put(x, x + width(t, size), y - size, y + 7, c => text(x, y, t, size, c[col], o));
+  let y = 56;
+  for (const [k, lines] of facts) { line(40, y, k, 16, "accent", { bold: 1 }); for (const l of lines) { line(104, y, l, 17.5, "text"); y += 26; } y += 8; }
+  line(40, y + 4, "기술", 16, "accent", { bold: 1 }); y += 20;
+  let cx = 0;
+  for (const t of d.tech) { const w = width(t, 15) + 24; if (cx && cx + w > 350) { cx = 0; y += 35; }
+    const X = 40 + cx, Y = y; put(X, X + w, Y, Y + 27, c => `<rect x="${n1(X)}" y="${Y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(X + 12, Y + 19, t, 15, c.text)); cx += w + 8; }
+  y += 27;
+  let ry = 92; const right = [];
+  line(452, 56, "프로젝트 상세", 16, "accent", { bold: 1 });
+  for (const lines of d.items.map(t => wrap(t, 18, 768))) { const Y = ry; put(452, 463, Y - 13, Y, c => sq(452, Y - 13, 11, c.squares[3], 2.5)); for (const l of lines) { line(476, ry, l, 18, "text"); right.push([ry - 18, ry + 7]); ry += 28; } ry += 9; }
+  ry -= 28;
+  const clear = v => { while (right.some(([a, b]) => v > a && v < b)) v++; return v; }; // a height that cuts through no line of text
+  const cuts = [0]; // ...and then cut into rows
+  if (d.links.length) { const a = clear(y + 14), b = clear(a + 92); cuts.push(a, b);
+    line(40, a + 18, "링크", 16, "accent", { bold: 1 });
+    d.links.forEach(([label], i) => { const X = i ? 214 : 40, W = 156; put(X, X + W, a + 32, a + 78, c => `<rect class="b" x="${X}" y="${a + 32}" width="${W}" height="46" rx="10" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon("github", n1(X + (W - 32 - width(label, 16.5)) / 2), a + 44, 22, c) + text(X + (W - 32 - width(label, 16.5)) / 2 + 32, a + 61, label, 16.5, c.text, { bold: 1 })); });
+    y = b - 14; }
+  const text_ = Math.max(y, ry); let H = Math.round(text_ + 36);
+  put(417, 419, 38, text_, c => `<path d="M418 38V${n1(text_)}" stroke="${c.border}" stroke-width="2"/>`);
+  if (d.shot) { const file = readFileSync(at(`./shots/${d.shot}`)), m = await sharp(file).metadata(), w = Math.round(Math.min(1200, m.width * 1.25, 690 * m.width / m.height)), h = Math.round(w * m.height / m.width), X = (1280 - w) / 2, Y = Math.round(text_ + 32);
+    put(X, X + w, Y, Y + h, c => `<clipPath id="v"><rect class="b" x="${X}" y="${Y}" width="${w}" height="${h}" rx="12"/></clipPath><image x="${X}" y="${Y}" width="${w}" height="${h}" clip-path="url(#v)" preserveAspectRatio="none" href="data:image/webp;base64,${file.toString("base64")}"/><rect class="b" x="${X}" y="${Y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${c.border}" stroke-width="2"/>`);
+    H = Y + h + 40; }
+  cuts.push(H);
+  const full = `${d.name}. ${facts.map(f => `${f[0]}: ${f[1].join(" ")}`).join(". ")}. 기술: ${d.tech.join(", ")}. 상세: ${d.items.join(". ")}`;
+  const piece = (tag, label, x, w, y0, y1) => save(`detail-${id}${tag}`, 1280, H, label, c => parts.filter(p => p.x1 > x && p.x0 < x + w && p.y1 > y0 && p.y0 < y1).map(p => p.draw(c)).join(""), undefined, [x, y0, w, y1 - y0 + (y1 === H ? GAP : 0)]);
+  const html = [];
+  if (d.links.length) {
+    html.push(pic(await piece("-a", full, 0, 1280, 0, cuts[1]), "100%", "top"));
+    const widths = d.links.length > 1 ? [16, 17] : [33]; let px = 0, row = ""; // percent of the card; the link pieces are the clickable ones
+    for (const [i, [label, url]] of d.links.entries()) { row += link(await piece(`-l${i + 1}`, `${d.name} ${label}`, px * 12.8, widths[i] * 12.8, cuts[1], cuts[2]), url, `${widths[i]}%`, "top"); px += widths[i]; }
+    row += pic(await piece("-r", "", px * 12.8, (100 - px) * 12.8, cuts[1], cuts[2]), `${100 - px}%`, "top");
+    html.push(row, link(await piece("-z", `${d.name} 화면`, 0, 1280, cuts[2], H), d.image, "100%", "top"));
+  } else html.push(pic(await piece("", full, 0, 1280, 0, H), "100%", "top"));
+  details.push({ ...d, title, html });
 }
-const buttons = {};
-for (const label of new Set(cfg.details.flatMap(d => d.links.map(l => l[0])))) buttons[label] = await save(`button-${label.toLowerCase().replace(/\W/g, "-")}`, 300, 78, label, c => { const w = 26 + 14 + width(label, 20), x = (300 - w) / 2; return icon("github", n1(x), 26, 26, c) + text(x + 40, 46, label, 20, c.text, { bold: 1 }); });
 // 8 records
 const R = cfg.records;
 const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
@@ -249,8 +271,6 @@ const footer = await save("footer", 1280, 132, "git push origin main: Everything
   Array.from({ length: 60 }, (_, i) => sq(40 + i * 20, 72, 16.5, c.squares[0], 3) + pop(.3 + i * .04, sq(40 + i * 20, 72, 16.5, c.squares[1 + Math.floor(i / 60 * 4)], 3))).join("") + pop(2.9, text(1238, 50, "Everything up-to-date", 18, c.dim, { end: 1 })));
 
 // ---------- README ----------
-const pic = ({ name, label }, w, align) => `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${name}-dark.svg"><img src="./profile/cards/${name}-light.svg" width="${w}"${align ? ` align="${align}"` : ""} alt="${esc(label)}"></picture>`;
-const link = (p, url, w) => url ? `<a href="${url}">${pic(p, w)}</a>` : pic(p, w);
 const pairs = []; for (let i = 0; i < projects.length; i += 2) pairs.push(projects.slice(i, i + 2).map(p => link(p, p.link, "49%")).join("\n"));
 writeFileSync(at("../README.md"), `<!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
 <p align="center">
@@ -267,9 +287,9 @@ ${pairs.join("\n")}
 ${details.map(d => `<details>
 <summary>${pic(d.title, "95%", "middle")}</summary>
 <p align="center">
-${[pic(d.card, "100%"), ...d.links.map(([label, url]) => link(buttons[label], url, "23%"))].join("\n")}
+${d.html.join("\n")}
 </p>
-${d.image ? `\n![${d.name} 화면](${d.image})\n` : ""}
+
 </details>`).join("\n\n")}
 
 </details>

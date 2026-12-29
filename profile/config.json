@@ -90,6 +90,7 @@
         "프로젝트 ERD 및 API 명세서 작성, 팀 내 Git Flow 적용 및 코드 리뷰 주도"
       ],
       "links": [["GitHub FE", "https://github.com/lets-go-trip/treaXure-frontend"], ["GitHub BE", "https://github.com/lets-go-trip/treaXure-backend"]],
+      "shot": "treaxure.webp",
       "image": "https://github.com/user-attachments/assets/ca2990ca-d366-4435-9715-7fb3eeac02dc" },
     { "name": "최애마켓",
       "summary": "K-pop 아이돌 팬들을 위한 굿즈 중고거래 플랫폼",
@@ -108,6 +109,7 @@
         "AWS EC2로 서비스 배포"
       ],
       "links": [["GitHub FE", "https://github.com/ChoiaeMarket/ChoiaeMarket_Web"], ["GitHub BE", "https://github.com/ChoiaeMarket/ChoiaeMarket_Server"]],
+      "shot": "choiae-market.webp",
       "image": "https://github.com/user-attachments/assets/9485cbac-d9da-4788-91b8-bcc127e08004" },
     { "name": "Project UNO",
       "summary": "멀티플레이가 가능한 UNO 보드게임",
@@ -125,6 +127,7 @@
         "exe 실행 파일로 제작"
       ],
       "links": [["GitHub", "https://github.com/Seoultech-Software-Engineering/Project_UNO"]],
+      "shot": "project-uno.webp",
       "image": "https://github.com/user-attachments/assets/e3da5c23-fb8a-4173-ac02-056fc52d306b" },
     { "name": "AR Room Simulator",
       "summary": "가구 시뮬레이션을 위한 유니티 기반 증강현실 애플리케이션",
@@ -138,6 +141,7 @@
         "공간 인식, 객체 배치, 객체 선택, 객체 조작, 객체 가려짐 기능을 구현"
       ],
       "links": [["GitHub", "https://github.com/nodb/ARRoomSimulator"]],
+      "shot": "ar-room.webp",
       "image": "https://github.com/user-attachments/assets/456291e7-a3f7-4602-9fd5-4c577d6531cf" },
     { "name": "DeokmingBot",
       "summary": "디스코드 애니메이션 추천 봇",
@@ -152,6 +156,7 @@
         "Discord Bot에 명령어만으로 애니메이션 검색, 추천 등 다양한 기능을 제공"
       ],
       "links": [["GitHub", "https://github.com/nodb/DeokmingBot"]],
+      "shot": "deokming-bot.webp",
       "image": "https://github.com/user-attachments/assets/d3beee81-1fe8-4ac6-bc3c-37bce63d74e5" },
     { "name": "2048 DQN",
       "summary": "Deep Q-Network(DQN)을 적용한 2048 게임",
@@ -168,6 +173,7 @@
         "학습 후 에이전트의 성능을 평가"
       ],
       "links": [["GitHub", "https://github.com/nodb/2048DQN"]],
+      "shot": "2048-dqn.webp",
       "image": "https://github.com/user-attachments/assets/24939fda-0593-4bb7-9a91-c75f1d86b5d7" },
     { "name": "DistortionCorrection",
       "summary": "카메라 캘리브레이션 및 렌즈 왜곡 보정 프로그램",
@@ -184,6 +190,7 @@
         "갤럭시 S22U 카메라(0.6배율) 테스트 결과를 바탕으로 왜곡 보정 효과 검증"
       ],
       "links": [["GitHub", "https://github.com/nodb/DistortionCorrection"]],
+      "shot": "distortion.webp",
       "image": "https://github.com/user-attachments/assets/3e91f1ac-43b3-46a7-b077-91d1743f057b" }
   ],
   "records": {
