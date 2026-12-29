@@ -207,7 +207,7 @@ const streak = await save("streak", 1280, 292, `${total} contributions in the la
 // 7 projects, colored like the branch of the about card that each one started on
 const era = period => {
   const g = Math.max(0, cfg.about.findIndex(b => b.date <= period.slice(0, 7))), hue = c => c.branches[g % c.branches.length];
-  return { hue, tint: c => ({ ...c, accent: hue(c), tile: blend(c.tile, hue(c), .13), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) }) };
+  return { hue, tint: c => ({ ...c, accent: hue(c), tile: blend(c.tile, hue(c), .26), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) }) };
 };
 const pHead = await save("projects", 1280, 72, "Projects", c => head(c, "projects", `ls ~/projects  ${cfg.projects.length}`));
 const projects = [];
@@ -230,7 +230,7 @@ for (const d of cfg.details) {
   const facts = [["유형", d.kind], ["역할", d.role], ["수상", d.award], ["저장소", d.links.length ? "" : "비공개"]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, 17.5, 278)]);
   const parts = [], put = (x0, x1, y0, y1, draw) => parts.push({ x0, x1, y0, y1, draw }), line = (x, y, t, size, col, o) => put(x, x + width(t, size), y - size, y + 7, c => text(x, y, t, size, c[col], o));
   put(0, 1280, 0, TOP, c => `<path d="M2 ${TOP}V19A17 17 0 0 1 19 2H1261A17 17 0 0 1 1278 19V${TOP}Z" fill="${c.tile}"/><path d="M2 ${TOP}H1278" stroke="${c.border}" stroke-width="2"/>` +
-    sq(40, 28, 13, c.accent, 2) + text(63, 42, d.name, 21, c.text, { bold: 1 }) + text(63 + width(d.name, 21) + 18, 42, d.summary, 18, c.dim) + text(1240, 42, d.period, 16.5, c.dim, { end: 1 }));
+    sq(40, 28, 13, c.accent, 2) + text(63, 42, d.name, 21, c.text, { bold: 1 }) + text(63 + width(d.name, 21) + 18, 42, d.summary, 18, blend(c.dim, c.text, .55)) + text(1240, 42, d.period, 16.5, blend(c.dim, c.text, .55), { end: 1 }));
   let y = TOP + 46;
   for (const [k, lines] of facts) { line(40, y, k, 16, "accent", { bold: 1 }); for (const l of lines) { line(104, y, l, 17.5, "text"); y += 26; } y += 8; }
   line(40, y + 4, "기술", 16, "accent", { bold: 1 }); y += 20;
