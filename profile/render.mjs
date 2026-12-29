@@ -250,7 +250,10 @@ for (const d of cfg.details) {
     H = Y + h + 40; }
   cuts.push(H);
   const full = `${d.name}: ${d.summary}. 기간: ${d.period}. ${facts.map(f => `${f[0]}: ${f[1].join(" ")}`).join(". ")}. 기술: ${d.tech.join(", ")}. 상세: ${d.items.join(". ")}`;
-  const piece = (tag, label, x, w, y0, y1) => save(`detail-${id}${tag}`, 1280, H, label, c => parts.filter(p => p.x1 > x && p.x0 < x + w && p.y1 > y0 && p.y0 < y1).map(p => p.draw(c)).join(""), undefined, [x, y0, w, y1 - y0 + (y1 === H ? GAP * 2 : 0)]);
+  // colored like the branch of the about card that the project started on
+  const era = Math.max(0, cfg.about.findIndex(b => b.date <= d.period.slice(0, 7))), hue = c => c.branches[era % c.branches.length];
+  const tint = c => ({ ...c, accent: hue(c), tile: blend(c.tile, hue(c), .13), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) });
+  const piece = (tag, label, x, w, y0, y1) => save(`detail-${id}${tag}`, 1280, H, label, c => parts.filter(p => p.x1 > x && p.x0 < x + w && p.y1 > y0 && p.y0 < y1).map(p => p.draw(tint(c))).join(""), c => ({ glow: () => hue(c) }), [x, y0, w, y1 - y0 + (y1 === H ? GAP * 2 : 0)]);
   const html = [];
   if (d.links.length) {
     html.push(pic(await piece("-a", full, 0, 1280, 0, cuts[1]), "100%", "top"));
