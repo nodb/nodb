@@ -116,6 +116,7 @@ const HEADER_CSS = `<style>.w{animation:w ${LOOP}s ease-in-out infinite both}.n{
 @keyframes r{0%{opacity:0}6%{opacity:calc(var(--o)*.35)}10.5%{opacity:calc(var(--o)*.8)}14%{opacity:calc(var(--o)*.3)}${IN}{opacity:var(--o)}${GONE},100%{opacity:0}}
 @keyframes o{from{opacity:0}to{opacity:1}}.q{animation-name:q}.r{animation-name:r}</style>`;
 const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.location}`, (c) => {
+  c = { ...c, squares: c.headerSquares ?? c.squares };
   const P = 368 / FACE, S = P - 1.4; let out = ""; const diag = {};
   for (let y = 0; y < FACE; y++) for (let x = 0; x < FACE; x++) {
     const i = (y * FACE + x) * 4;
@@ -160,7 +161,7 @@ const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(b => `
     if (last <= first) lines += solid(`M${MX} ${Y(i)}C${MX} ${Y(i) - 30} ${BX} ${Y(first) + 34} ${BX} ${Y(first)}V${Y(last)}`, col(g)); });
   log.forEach(({ g, t, d, n, main }, i) => {
     const y = Y(i) + 7, hash = createHash("sha1").update(t).digest("hex").slice(0, 7); let x = 134, l = text(x, y, hash, 18, c.dim); x += width(hash, 18) + 14;
-    if (main) { l += text(x, y, `(${main})`, 18.5, col(g), { bold: 1 }); x += width(`(${main})`, 18.5) + 12; }
+    if (main) { l += text(x, y, `(${main})`, 18.5, (c.branchText ?? c.branches)[g % c.branches.length], { bold: 1 }); x += width(`(${main})`, 18.5) + 12; }
     const node = main ? dot(i, MX, 18, c.accent, "") : dot(i, BX, 14, i ? col(g) : c.card, ` stroke="${col(g)}" stroke-width="3"`);
     o += pop(0, node + l + text(x, y, t, main ? 20.5 : 19.5, c.text, { bold: main }) + text(1236, y, d, 17, main ? c.text : c.dim, { end: 1 }), "l");
   });
@@ -207,13 +208,13 @@ const streak = await save("streak", 1280, 292, `${total} contributions in the la
 // 7 projects, colored like the branch of the about card that each one started on
 const era = period => {
   const g = Math.max(0, cfg.about.findIndex(b => b.date <= period.slice(0, 7))), hue = c => c.branches[g % c.branches.length];
-  return { hue, tint: c => ({ ...c, accent: hue(c), tile: blend(c.tile, hue(c), .26), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) }) };
+  return { hue, tint: c => ({ ...c, accent: (c.branchText ?? c.branches)[g % c.branches.length], tile: c.branchBand?.[g % c.branches.length] ?? blend(c.tile, hue(c), .26), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) }) };
 };
 const pHead = await save("projects", 1280, 72, "Projects", c => head(c, "projects", `ls ~/projects  ${cfg.projects.length}`));
 const projects = [];
 for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save(`project-${i + 1}`, 635, 218, `${p.name} (${p.period}): ${p.text}. ${[p.language, ...p.tags].join(", ")}`, base => {
   const c = era(p.period).tint(base);
-  let o = pop(.1, sq(40, 32, 15, c.accent, 3) + text(68, 47, p.name, 25, c.text, { bold: 1 })) + text(595, 46, p.period, 16, c.dim, { end: 1 });
+  let o = pop(.1, sq(40, 32, 15, c.squares[3], 3) + text(68, 47, p.name, 25, c.text, { bold: 1 })) + text(595, 46, p.period, 16, c.dim, { end: 1 });
   o += wrap(p.text, 19.5, 555).map((l, k) => pop(.4 + k * .2, text(40, 90 + k * 30, l, 19.5, c.text))).join("");
   let x = 40; const y = 170; o += pop(.9, `<circle cx="${x + 7}" cy="${y + 13}" r="7" fill="${LANG[p.language]}"/>` + text(x + 22, y + 19, p.language, 16, c.dim)); x += 22 + width(p.language, 16) + 18;
   p.tags.forEach((t, k) => { const w = width(t, 15) + 24; o += pop(1.1 + k * .15, `<rect x="${n1(x)}" y="${y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(x + 12, y + 19, t, 15, c.text)); x += w + 9; });
@@ -230,7 +231,7 @@ for (const d of cfg.details) {
   const facts = [["유형", d.kind], ["역할", d.role], ["수상", d.award], ["저장소", d.links.length ? "" : "비공개"]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, 17.5, 278)]);
   const parts = [], put = (x0, x1, y0, y1, draw) => parts.push({ x0, x1, y0, y1, draw }), line = (x, y, t, size, col, o) => put(x, x + width(t, size), y - size, y + 7, c => text(x, y, t, size, c[col], o));
   put(0, 1280, 0, TOP, c => `<path d="M2 ${TOP}V19A17 17 0 0 1 19 2H1261A17 17 0 0 1 1278 19V${TOP}Z" fill="${c.tile}"/><path d="M2 ${TOP}H1278" stroke="${c.border}" stroke-width="2"/>` +
-    sq(40, 28, 13, c.accent, 2) + text(63, 42, d.name, 21, c.text, { bold: 1 }) + text(63 + width(d.name, 21) + 18, 42, d.summary, 18, blend(c.dim, c.text, .55)) + text(1240, 42, d.period, 16.5, blend(c.dim, c.text, .55), { end: 1 }));
+    sq(40, 28, 13, c.squares[3], 2) + text(63, 42, d.name, 21, c.text, { bold: 1 }) + text(63 + width(d.name, 21) + 18, 42, d.summary, 18, blend(c.dim, c.text, .55)) + text(1240, 42, d.period, 16.5, blend(c.dim, c.text, .55), { end: 1 }));
   let y = TOP + 46;
   for (const [k, lines] of facts) { line(40, y, k, 16, "accent", { bold: 1 }); for (const l of lines) { line(104, y, l, 17.5, "text"); y += 26; } y += 8; }
   line(40, y + 4, "기술", 16, "accent", { bold: 1 }); y += 20;
