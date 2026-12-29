@@ -97,6 +97,7 @@ const mix = ([a, b], k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(
 let run = [], best = [], cur = 0;
 for (const d of gh.days) { run = d[2] ? [...run, d[0]] : []; if (run.length > best.length) best = run; }
 for (const d of gh.days.slice(0, gh.days.at(-1)[2] ? undefined : -1).reverse()) { if (!d[2]) break; cur++; }
+const active = gh.days.filter(d => d[2]).length;
 const total = gh.days.reduce((a, d) => a + d[2], 0), dot = s => s.slice(5).replace("-", "."), num = v => v.toLocaleString("en-US");
 const rand = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(77);
 const jit = Array.from({ length: cols * 9 }, () => rand());
@@ -176,24 +177,24 @@ const stack = await save("stack", 1280, 78 + rows * 146 + 16, "Stack: " + cfg.st
     return pop(.15 + i * .11, `<rect x="${n1(x)}" y="${y}" width="141" height="134" rx="14" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon(key, n1(x + 47.5), y + 26, 46, c) + text(x + 70.5, y + 108, label, 16.5, c.text, { bold: 1, mid: 1 })); }).join(""));
 // 4 stats
 const S = [["commits", gh.commits], ["PRs", gh.prs], ["repos", gh.repos], ["followers", gh.followers], ["issues", gh.issues]];
-const stats = await save("stats", 630, 400, "Public GitHub stats: " + S.map(s => `${num(s[1])} ${s[0]}`).join(", "), c => head(c, "stats", "git shortlog -sn", 32) +
-  S.map(([k, v], i) => { const x = 46 + i * 112, n = Math.max(v ? 1 : 0, Math.round(Math.log10(v + 1) * 3)); let o = "";
+const stats = await save("stats", 635, 400, "Public GitHub stats: " + S.map(s => `${num(s[1])} ${s[0]}`).join(", "), c => head(c, "stats", "all time") +
+  S.map(([k, v], i) => { const x = 52 + i * 112, n = Math.max(v ? 1 : 0, Math.round(Math.log10(v + 1) * 3)); let o = "";
     for (let b = 0; b < n; b++) o += pop(.2 + i * .15 + b * .1, [0, 1, 2].map(q => sq(x + q * 30, 326 - b * 23, 27, c.squares[Math.min(4, 1 + Math.ceil((b + 1) / n * 3))], 4).replace('height="27"', 'height="20"')).join(""), "d");
-    return o + pop(.6 + i * .15 + n * .1, text(x + 43.5, 326 - n * 23 + 9, num(v), 22, c.text, { bold: 1, mid: 1 })) + text(x + 43.5, 374, k, 16, c.dim, { mid: 1 }); }).join(""));
+    return o + pop(.6 + i * .15 + n * .1, text(x + 43.5, 326 - n * 23 + 9, num(v), 22, c.text, { bold: 1, mid: 1 })) + text(x + 43.5, 374, k, 16, c.dim, { mid: 1 }); }).join(""), undefined, [0, 0, 640, 410]);
 // 5 languages (largest remainder -> exactly 100 squares)
 const ls = Object.entries(gh.languages).filter(l => !cfg.hideLanguages.includes(l[0])).sort((a, b) => b[1] - a[1]), sum = ls.reduce((a, l) => a + l[1], 0);
 let top = ls.slice(0, 7).map(([k, v]) => [k, v / sum * 100]); if (ls.length > 7) top.push(["Other", ls.slice(7).reduce((a, l) => a + l[1], 0) / sum * 100]);
 let left = 100 - top.reduce((a, t) => a + Math.floor(t[1]), 0);
 const extra = new Set([...top].sort((a, b) => b[1] % 1 - a[1] % 1).slice(0, left).map(t => t[0])); top = top.map(([k, v]) => [k, Math.floor(v) + extra.has(k)]);
-const languages = await save("languages", 630, 400, "Languages: " + top.map(t => `${t[0]} ${t[1]}%`).join(", "), c => {
+const languages = await save("languages", 635, 400, "Languages: " + top.map(t => `${t[0]} ${t[1]}%`).join(", "), c => {
   const col = k => LANG[k] ?? c.dim, cells = top.flatMap(([k, v]) => Array(v).fill(col(k)));
-  return head(c, "languages", "1 square = 1%", 32) + cells.map((f, i) => sq(34 + i % 10 * 29, 80 + Math.floor(i / 10) * 29, 25, c.squares[0], 5) + pop(.1 + i * .025, sq(34 + i % 10 * 29, 80 + Math.floor(i / 10) * 29, 25, f, 5))).join("") +
-    top.map(([k, v], i) => pop(.3 + i * .25, sq(358, 86 + i * 34, 15, col(k), 3) + text(384, 100 + i * 34, k, 18, c.text) + text(594, 100 + i * 34, v + "%", 18, c.dim, { end: 1 }))).join("") +
-    (cfg.hideLanguages.length ? text(358, 372, "* 노트북 파일 제외", 14, c.dim) : "");
-});
+  return head(c, "languages", "1 square = 1%") + cells.map((f, i) => sq(42 + i % 10 * 29, 80 + Math.floor(i / 10) * 29, 25, c.squares[0], 5) + pop(.1 + i * .025, sq(42 + i % 10 * 29, 80 + Math.floor(i / 10) * 29, 25, f, 5))).join("") +
+    top.map(([k, v], i) => pop(.3 + i * .25, sq(362, 86 + i * 34, 15, col(k), 3) + text(388, 100 + i * 34, k, 18, c.text) + text(595, 100 + i * 34, v + "%", 18, c.dim, { end: 1 }))).join("") +
+    (cfg.hideLanguages.length ? text(362, 372, "* 노트북 파일 제외", 14, c.dim) : "");
+}, undefined, [-5, 0, 640, 410]);
 // 6 streak
 const off = new Date(gh.days[0][0] + "T00:00Z").getUTCDay();
-const streak = await save("streak", 1280, 292, `${total} contributions in the last year, longest streak ${best.length} days, current streak ${cur} days`, c => {
+const streak = await save("streak", 1280, 292, `${total} contributions in the last year, longest streak ${best.length} days, ${cur ? `current streak ${cur} days` : `${active} active days`}`, c => {
   const P = 17.6, wk = {}, hot = []; let prev = "", o = head(c, "streak", "last 12 months"), base = "";
   gh.days.forEach(([d, l], i) => { const w = Math.floor((i + off) / 7), y = (i + off) % 7, x = 40 + w * P, Y = 100 + y * P;
     base += sq(x, Y, 14.4, c.squares[0], 3); if (l) (wk[w] ??= []).push(sq(x, Y, 14.4, c.squares[l], 3));
@@ -201,19 +202,19 @@ const streak = await save("streak", 1280, 292, `${total} contributions in the la
     if (best.includes(d) && best.length > 1) hot.push(`<rect x="${n1(x - 1)}" y="${n1(Y - 1)}" width="16.4" height="16.4" rx="4" fill="${c.squares[4]}" stroke="${c.text}" stroke-width="2"/>`); });
   o += base + Object.entries(wk).map(([w, v]) => pop(.1 + w * .03, v.join(""))).join("") + hot.map((h, i) => pop(2.2 + i * .35, h)).join("");
   o += text(40, 262, `updated ${gh.fetched.replaceAll("-", ".")}`, 14, c.dim);
-  return o + [[num(total), "contributions"], [`${best.length} days`, best.length ? `longest ${dot(best[0])} – ${dot(best.at(-1))}` : "longest"], [`${cur} days`, "current streak"]]
+  return o + [[num(total), "contributions"], [`${best.length} days`, best.length ? `longest ${dot(best[0])} – ${dot(best.at(-1))}` : "longest"], cur ? [`${cur} days`, "current streak"] : [`${active} days`, "active days"]]
     .map(([v, k], i) => pop(.5 + i * .3, sq(1010, 62 + i * 68, 5, c.accent, 2, "").replace(/height="5"/, 'height="46"') + text(1030, 85 + i * 68, v, 27, c.text, { bold: 1 }) + text(1030, 107 + i * 68, k, 15.5, c.dim))).join("");
 });
 // 7 projects
 const pHead = await save("projects", 1280, 72, "Projects", c => head(c, "projects", `ls ~/projects  ${cfg.projects.length}`));
 const projects = [];
-for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save(`project-${i + 1}`, 630, 218, `${p.name} (${p.period}): ${p.text}. ${[p.language, ...p.tags].join(", ")}`, c => {
-  let o = pop(.1, sq(32, 32, 15, c.accent, 3) + text(60, 47, p.name, 25, c.text, { bold: 1 })) + text(598, 46, p.period, 16, c.dim, { end: 1 });
-  o += wrap(p.text, 19.5, 566).map((l, k) => pop(.4 + k * .2, text(32, 90 + k * 30, l, 19.5, c.text))).join("");
-  let x = 32; const y = 170; o += pop(.9, `<circle cx="${x + 7}" cy="${y + 13}" r="7" fill="${LANG[p.language]}"/>` + text(x + 22, y + 19, p.language, 16, c.dim)); x += 22 + width(p.language, 16) + 18;
+for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save(`project-${i + 1}`, 635, 218, `${p.name} (${p.period}): ${p.text}. ${[p.language, ...p.tags].join(", ")}`, c => {
+  let o = pop(.1, sq(40, 32, 15, c.accent, 3) + text(68, 47, p.name, 25, c.text, { bold: 1 })) + text(595, 46, p.period, 16, c.dim, { end: 1 });
+  o += wrap(p.text, 19.5, 555).map((l, k) => pop(.4 + k * .2, text(40, 90 + k * 30, l, 19.5, c.text))).join("");
+  let x = 40; const y = 170; o += pop(.9, `<circle cx="${x + 7}" cy="${y + 13}" r="7" fill="${LANG[p.language]}"/>` + text(x + 22, y + 19, p.language, 16, c.dim)); x += 22 + width(p.language, 16) + 18;
   p.tags.forEach((t, k) => { const w = width(t, 15) + 24; o += pop(1.1 + k * .15, `<rect x="${n1(x)}" y="${y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(x + 12, y + 19, t, 15, c.text)); x += w + 9; });
-  return o + (p.link ? text(598, y + 19, "open ->", 15.5, c.accent, { end: 1, bold: 1 }) : text(598, y + 19, "private", 15.5, c.dim, { end: 1 }));
-}) });
+  return o + (p.link ? text(595, y + 19, "open ->", 15.5, c.accent, { end: 1, bold: 1 }) : text(595, y + 19, "private", 15.5, c.dim, { end: 1 }));
+}, undefined, [i % 2 ? -5 : 0, 0, 640, 228]) });
 // 7b fold-out details: a title card that opens on click, then one card per project
 const slug = s => createHash("sha1").update(s).digest("hex").slice(0, 6);
 const fold = await save("fold", 1280, 72, "프로젝트 상세 설명 펼치기", c => head(c, "details", `cat ~/projects/*.md  ${cfg.details.length}`) + text(1240, 43, "프로젝트 상세 설명 펼치기", 17, c.accent, { bold: 1, end: 1 }));
@@ -271,12 +272,11 @@ const footer = await save("footer", 1280, 132, "git push origin main: Everything
   Array.from({ length: 60 }, (_, i) => sq(40 + i * 20, 72, 16.5, c.squares[0], 3) + pop(.3 + i * .04, sq(40 + i * 20, 72, 16.5, c.squares[1 + Math.floor(i / 60 * 4)], 3))).join("") + pop(2.9, text(1238, 50, "Everything up-to-date", 18, c.dim, { end: 1 })));
 
 // ---------- README ----------
-const pairs = []; for (let i = 0; i < projects.length; i += 2) pairs.push(projects.slice(i, i + 2).map(p => link(p, p.link, "49%")).join("\n"));
+const pairs = []; for (let i = 0; i < projects.length; i += 2) pairs.push(projects.slice(i, i + 2).map(p => link(p, p.link, "50%")).join(""));
 writeFileSync(at("../README.md"), `<!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
 <p align="center">
 ${[header, about, stack].map(c => pic(c, "100%")).join("\n")}
-${pic(stats, "49%")}
-${pic(languages, "49%")}
+${pic(stats, "50%")}${pic(languages, "50%")}
 ${[streak, pHead].map(c => pic(c, "100%")).join("\n")}
 ${pairs.join("\n")}
 </p>
