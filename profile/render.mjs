@@ -163,7 +163,7 @@ const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(b => `
     if (last <= first) lines += solid(`M${MX} ${Y(i)}C${MX} ${Y(i) - 30} ${BX} ${Y(first) + 34} ${BX} ${Y(first)}V${Y(last)}`, col(g)); });
   log.forEach(({ g, t, d, n, main }, i) => {
     const y = Y(i) + 7, hash = createHash("sha1").update(t).digest("hex").slice(0, 7); let x = 134, l = text(x, y, hash, 18, c.dim); x += width(hash, 18) + 14;
-    if (main) { l += text(x, y, `(${main})`, 18.5, (c.branchText ?? c.branches)[g % c.branches.length], { bold: 1 }); x += width(`(${main})`, 18.5) + 12; }
+    if (main) { l += text(x, y, `(${main})`, 18.5, col(g), { bold: 1 }); x += width(`(${main})`, 18.5) + 12; }
     const node = main ? dot(i, MX, 18, c.accent, "") : dot(i, BX, 14, i ? col(g) : c.card, ` stroke="${col(g)}" stroke-width="3"`);
     o += pop(0, node + l + text(x, y, t, main ? 20.5 : 19.5, c.text, { bold: main }) + text(1236, y, d, 17, main ? c.text : c.dim, { end: 1 }), "l");
   });
@@ -210,7 +210,7 @@ const streak = await save("streak", 1280, 292, `${total} contributions in the la
 // 7 projects, colored like the branch of the about card that each one started on
 const era = period => {
   const g = Math.max(0, cfg.about.findIndex(b => b.date <= period.slice(0, 7))), hue = c => c.branches[g % c.branches.length];
-  return { hue, tint: c => ({ ...c, accent: (c.branchText ?? c.branches)[g % c.branches.length], tile: c.branchBand?.[g % c.branches.length] ?? blend(c.tile, hue(c), .26), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) }) };
+  return { hue, tint: c => ({ ...c, accent: hue(c), tile: c.branchBand?.[g % c.branches.length] ?? blend(c.tile, hue(c), .26), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) }) };
 };
 const pHead = await save("projects", 1280, 72, "Projects", c => head(c, "projects", `ls ~/projects  ${cfg.projects.length}`));
 const projects = [];
