@@ -211,6 +211,32 @@ for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save
   p.tags.forEach((t, k) => { const w = width(t, 15) + 24; o += pop(1.1 + k * .15, `<rect x="${n1(x)}" y="${y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(x + 12, y + 19, t, 15, c.text)); x += w + 9; });
   return o + (p.link ? text(598, y + 19, "open ->", 15.5, c.accent, { end: 1, bold: 1 }) : text(598, y + 19, "private", 15.5, c.dim, { end: 1 }));
 }) });
+// 7b fold-out details: a title card that opens on click, then one card per project
+const slug = s => createHash("sha1").update(s).digest("hex").slice(0, 6);
+const fold = await save("fold", 1280, 72, "프로젝트 상세 설명 펼치기", c => head(c, "details", `cat ~/projects/*.md  ${cfg.details.length}`) + text(1240, 43, "프로젝트 상세 설명 펼치기", 17, c.accent, { bold: 1, end: 1 }));
+const details = [];
+for (const d of cfg.details) {
+  const id = slug(d.name), nameW = width(d.name, 21);
+  const title = await save(`detail-${id}-title`, 1280, 64, `${d.name}: ${d.summary}`, c => sq(40, 26, 13, c.accent, 2) + text(63, 40, d.name, 21, c.text, { bold: 1 }) + text(63 + nameW + 18, 40, d.summary, 18, c.dim) + text(1240, 40, d.period, 16.5, c.dim, { end: 1 }));
+  // left: facts, right: what was done
+  const facts = [["유형", d.kind], ["기간", d.period], ["역할", d.role], ["수상", d.award]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, 17.5, 270)]);
+  const chips = []; let cx = 0, cy = 0;
+  for (const t of d.tech) { const lines = wrap(t, 15, 300), w = Math.max(...lines.map(l => width(l, 15))) + 24; if (cx + w > 345) { cx = 0; cy += 35; } chips.push([t, cx, cy, w]); cx += w + 8; }
+  const items = d.items.map(t => wrap(t, 18, 768));
+  const factsH = facts.reduce((a, f) => a + f[1].length * 26 + 8, 0), leftH = factsH + 34 + cy + 27, rightH = 34 + items.reduce((a, l) => a + l.length * 28 + 9, 0) - 9;
+  const card = await save(`detail-${id}`, 1280, Math.round(40 + Math.max(leftH, rightH) + 34), `${d.name}. ${facts.map(f => `${f[0]}: ${f[1].join(" ")}`).join(". ")}. 기술: ${d.tech.join(", ")}. 상세: ${d.items.join(". ")}`, c => {
+    let o = "", y = 56;
+    for (const [k, lines] of facts) { o += text(40, y, k, 16, c.accent, { bold: 1 }); for (const l of lines) { o += text(94, y, l, 17.5, c.text); y += 26; } y += 8; }
+    o += text(40, y + 4, "기술", 16, c.accent, { bold: 1 }); y += 20;
+    for (const [t, x, dy, w] of chips) o += `<rect x="${n1(40 + x)}" y="${y + dy}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(52 + x, y + dy + 19, t, 15, c.text);
+    o += `<path d="M418 38V${n1(40 + Math.max(leftH, rightH))}" stroke="${c.border}" stroke-width="2"/>` + text(452, 56, "프로젝트 상세", 16, c.accent, { bold: 1 }); y = 92;
+    for (const lines of items) { o += sq(452, y - 13, 11, c.squares[3], 2.5); for (const l of lines) { o += text(476, y, l, 18, c.text); y += 28; } y += 9; }
+    return o;
+  });
+  details.push({ ...d, title, card });
+}
+const buttons = {};
+for (const label of new Set(cfg.details.flatMap(d => d.links.map(l => l[0])))) buttons[label] = await save(`button-${label.toLowerCase().replace(/\W/g, "-")}`, 300, 78, label, c => { const w = 26 + 14 + width(label, 20), x = (300 - w) / 2; return icon("github", n1(x), 26, 26, c) + text(x + 40, 46, label, 20, c.text, { bold: 1 }); });
 // 8 records
 const R = cfg.records;
 const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
@@ -223,7 +249,7 @@ const footer = await save("footer", 1280, 132, "git push origin main: Everything
   Array.from({ length: 60 }, (_, i) => sq(40 + i * 20, 72, 16.5, c.squares[0], 3) + pop(.3 + i * .04, sq(40 + i * 20, 72, 16.5, c.squares[1 + Math.floor(i / 60 * 4)], 3))).join("") + pop(2.9, text(1238, 50, "Everything up-to-date", 18, c.dim, { end: 1 })));
 
 // ---------- README ----------
-const pic = ({ name, label }, w) => `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${name}-dark.svg"><img src="./profile/cards/${name}-light.svg" width="${w}" alt="${esc(label)}"></picture>`;
+const pic = ({ name, label }, w, align) => `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${name}-dark.svg"><img src="./profile/cards/${name}-light.svg" width="${w}"${align ? ` align="${align}"` : ""} alt="${esc(label)}"></picture>`;
 const link = (p, url, w) => url ? `<a href="${url}">${pic(p, w)}</a>` : pic(p, w);
 const pairs = []; for (let i = 0; i < projects.length; i += 2) pairs.push(projects.slice(i, i + 2).map(p => link(p, p.link, "49%")).join("\n"));
 writeFileSync(at("../README.md"), `<!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
@@ -236,10 +262,15 @@ ${pairs.join("\n")}
 </p>
 
 <details>
-<summary><b>프로젝트 상세 설명 펼치기</b></summary>
-<br>
+<summary>${pic(fold, "95%", "middle")}</summary>
 
-${readFileSync(at("./details.md"), "utf8").trim()}
+${details.map(d => `<details>
+<summary>${pic(d.title, "95%", "middle")}</summary>
+<p align="center">
+${[pic(d.card, "100%"), ...d.links.map(([label, url]) => link(buttons[label], url, "23%"))].join("\n")}
+</p>
+${d.image ? `\n![${d.name} 화면](${d.image})\n` : ""}
+</details>`).join("\n\n")}
 
 </details>
 
