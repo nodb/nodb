@@ -195,12 +195,11 @@ const languages = await save("languages", 635, 400, "Languages: " + top.map(t =>
 // 6 streak
 const off = new Date(gh.days[0][0] + "T00:00Z").getUTCDay();
 const streak = await save("streak", 1280, 292, `${total} contributions in the last year, longest streak ${best.length} days, ${cur ? `current streak ${cur} days` : `${active} active days`}`, c => {
-  const P = 17.6, wk = {}, hot = []; let prev = "", o = head(c, "streak", "last 12 months"), base = "";
+  const P = 17.6, wk = {}; let prev = "", o = head(c, "streak", "last 12 months"), base = "";
   gh.days.forEach(([d, l], i) => { const w = Math.floor((i + off) / 7), y = (i + off) % 7, x = 40 + w * P, Y = 100 + y * P;
     base += sq(x, Y, 14.4, c.squares[0], 3); if (l) (wk[w] ??= []).push(sq(x, Y, 14.4, c.squares[l], 3));
-    if (y === 0 && d.slice(5, 7) !== prev) { if (+d.slice(8) <= 7) o += text(x, 88, new Date(d + "T00:00Z").toLocaleString("en", { month: "short", timeZone: "UTC" }), 14, c.dim); prev = d.slice(5, 7); }
-    if (best.includes(d) && best.length > 1) hot.push(`<rect x="${n1(x - 1)}" y="${n1(Y - 1)}" width="16.4" height="16.4" rx="4" fill="${c.squares[4]}" stroke="${c.text}" stroke-width="2"/>`); });
-  o += base + Object.entries(wk).map(([w, v]) => pop(.1 + w * .03, v.join(""))).join("") + hot.map((h, i) => pop(2.2 + i * .35, h)).join("");
+    if (y === 0 && d.slice(5, 7) !== prev) { if (+d.slice(8) <= 7) o += text(x, 88, new Date(d + "T00:00Z").toLocaleString("en", { month: "short", timeZone: "UTC" }), 14, c.dim); prev = d.slice(5, 7); } });
+  o += base + Object.entries(wk).map(([w, v]) => pop(.1 + w * .03, v.join(""))).join("");
   o += text(40, 262, `updated ${gh.fetched.replaceAll("-", ".")}`, 14, c.dim);
   return o + [[num(total), "contributions"], [`${best.length} days`, best.length ? `longest ${dot(best[0])} – ${dot(best.at(-1))}` : "longest"], cur ? [`${cur} days`, "current streak"] : [`${active} days`, "active days"]]
     .map(([v, k], i) => pop(.5 + i * .3, sq(1010, 62 + i * 68, 5, c.accent, 2, "").replace(/height="5"/, 'height="46"') + text(1030, 85 + i * 68, v, 27, c.text, { bold: 1 }) + text(1030, 107 + i * 68, k, 15.5, c.dim))).join("");
