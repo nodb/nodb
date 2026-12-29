@@ -214,25 +214,26 @@ for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save
   p.tags.forEach((t, k) => { const w = width(t, 15) + 24; o += pop(1.1 + k * .15, `<rect x="${n1(x)}" y="${y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(x + 12, y + 19, t, 15, c.text)); x += w + 9; });
   return o + (p.link ? text(595, y + 19, "open ->", 15.5, c.accent, { end: 1, bold: 1 }) : text(595, y + 19, "private", 15.5, c.dim, { end: 1 }));
 }, undefined, [i % 2 ? -5 : 0, 0, 640, 228]) });
-// 7b fold-out details: a title card that opens on click, then one card per project
+// 7b fold-out details: one card per project, with the title in a band at the top
 const slug = s => createHash("sha1").update(s).digest("hex").slice(0, 6);
 const fold = await save("fold", 1280, 72, "프로젝트 상세 설명 펼치기", c => head(c, "details", `cat ~/projects/*.md  ${cfg.details.length}`) + text(1240, 43, "프로젝트 상세 설명 펼치기", 17, c.accent, { bold: 1, end: 1 }));
 const details = [];
 for (const d of cfg.details) {
-  const id = slug(d.name), nameW = width(d.name, 21);
-  const title = await save(`detail-${id}-title`, 1280, 64, `${d.name}: ${d.summary}`, c => sq(40, 26, 13, c.accent, 2) + text(63, 40, d.name, 21, c.text, { bold: 1 }) + text(63 + nameW + 18, 40, d.summary, 18, c.dim) + text(1240, 40, d.period, 16.5, c.dim, { end: 1 }));
+  const id = slug(d.name), TOP = 68;
   // left: facts, tools and links; right: what was done; bottom: a screenshot. Everything is placed once on one big card...
-  const facts = [["유형", d.kind], ["기간", d.period], ["역할", d.role], ["수상", d.award], ["저장소", d.links.length ? "" : "비공개"]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, 17.5, 278)]);
+  const facts = [["유형", d.kind], ["역할", d.role], ["수상", d.award], ["저장소", d.links.length ? "" : "비공개"]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, 17.5, 278)]);
   const parts = [], put = (x0, x1, y0, y1, draw) => parts.push({ x0, x1, y0, y1, draw }), line = (x, y, t, size, col, o) => put(x, x + width(t, size), y - size, y + 7, c => text(x, y, t, size, c[col], o));
-  let y = 56;
+  put(0, 1280, 0, TOP, c => `<path d="M2 ${TOP}V19A17 17 0 0 1 19 2H1261A17 17 0 0 1 1278 19V${TOP}Z" fill="${c.tile}"/><path d="M2 ${TOP}H1278" stroke="${c.border}" stroke-width="2"/>` +
+    sq(40, 28, 13, c.accent, 2) + text(63, 42, d.name, 21, c.text, { bold: 1 }) + text(63 + width(d.name, 21) + 18, 42, d.summary, 18, c.dim) + text(1240, 42, d.period, 16.5, c.dim, { end: 1 }));
+  let y = TOP + 46;
   for (const [k, lines] of facts) { line(40, y, k, 16, "accent", { bold: 1 }); for (const l of lines) { line(104, y, l, 17.5, "text"); y += 26; } y += 8; }
   line(40, y + 4, "기술", 16, "accent", { bold: 1 }); y += 20;
   let cx = 0;
   for (const t of d.tech) { const w = width(t, 15) + 24; if (cx && cx + w > 350) { cx = 0; y += 35; }
     const X = 40 + cx, Y = y; put(X, X + w, Y, Y + 27, c => `<rect x="${n1(X)}" y="${Y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(X + 12, Y + 19, t, 15, c.text)); cx += w + 8; }
   y += 27;
-  let ry = 92; const right = [];
-  line(452, 56, "프로젝트 상세", 16, "accent", { bold: 1 });
+  let ry = TOP + 82; const right = [];
+  line(452, TOP + 46, "프로젝트 상세", 16, "accent", { bold: 1 });
   for (const lines of d.items.map(t => wrap(t, 18, 768))) { const Y = ry; put(452, 463, Y - 13, Y, c => sq(452, Y - 13, 11, c.squares[3], 2.5)); for (const l of lines) { line(476, ry, l, 18, "text"); right.push([ry - 18, ry + 7]); ry += 28; } ry += 9; }
   ry -= 28;
   const clear = v => { while (right.some(([a, b]) => v > a && v < b)) v++; return v; }; // a height that cuts through no line of text
@@ -242,13 +243,13 @@ for (const d of cfg.details) {
     d.links.forEach(([label], i) => { const X = i ? 214 : 40, W = 156; put(X, X + W, a + 32, a + 78, c => `<rect class="b" x="${X}" y="${a + 32}" width="${W}" height="46" rx="10" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon("github", n1(X + (W - 32 - width(label, 16.5)) / 2), a + 44, 22, c) + text(X + (W - 32 - width(label, 16.5)) / 2 + 32, a + 61, label, 16.5, c.text, { bold: 1 })); });
     y = b - 14; }
   const text_ = Math.max(y, ry); let H = Math.round(text_ + 36);
-  put(417, 419, 38, text_, c => `<path d="M418 38V${n1(text_)}" stroke="${c.border}" stroke-width="2"/>`);
+  put(417, 419, TOP + 28, text_, c => `<path d="M418 ${TOP + 28}V${n1(text_)}" stroke="${c.border}" stroke-width="2"/>`);
   if (d.shot) { const file = readFileSync(at(`./shots/${d.shot}`)), m = await sharp(file).metadata(), w = Math.round(Math.min(1200, m.width * 1.25, 690 * m.width / m.height)), h = Math.round(w * m.height / m.width), X = (1280 - w) / 2, Y = Math.round(text_ + 32);
     put(X, X + w, Y, Y + h, c => `<clipPath id="v"><rect class="b" x="${X}" y="${Y}" width="${w}" height="${h}" rx="12"/></clipPath><image x="${X}" y="${Y}" width="${w}" height="${h}" clip-path="url(#v)" preserveAspectRatio="none" href="data:image/webp;base64,${file.toString("base64")}"/><rect class="b" x="${X}" y="${Y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${c.border}" stroke-width="2"/>`);
     H = Y + h + 40; }
   cuts.push(H);
-  const full = `${d.name}. ${facts.map(f => `${f[0]}: ${f[1].join(" ")}`).join(". ")}. 기술: ${d.tech.join(", ")}. 상세: ${d.items.join(". ")}`;
-  const piece = (tag, label, x, w, y0, y1) => save(`detail-${id}${tag}`, 1280, H, label, c => parts.filter(p => p.x1 > x && p.x0 < x + w && p.y1 > y0 && p.y0 < y1).map(p => p.draw(c)).join(""), undefined, [x, y0, w, y1 - y0 + (y1 === H ? GAP : 0)]);
+  const full = `${d.name}: ${d.summary}. 기간: ${d.period}. ${facts.map(f => `${f[0]}: ${f[1].join(" ")}`).join(". ")}. 기술: ${d.tech.join(", ")}. 상세: ${d.items.join(". ")}`;
+  const piece = (tag, label, x, w, y0, y1) => save(`detail-${id}${tag}`, 1280, H, label, c => parts.filter(p => p.x1 > x && p.x0 < x + w && p.y1 > y0 && p.y0 < y1).map(p => p.draw(c)).join(""), undefined, [x, y0, w, y1 - y0 + (y1 === H ? GAP * 2 : 0)]);
   const html = [];
   if (d.links.length) {
     html.push(pic(await piece("-a", full, 0, 1280, 0, cuts[1]), "100%", "top"));
@@ -257,7 +258,7 @@ for (const d of cfg.details) {
     row += pic(await piece("-r", "", px * 12.8, (100 - px) * 12.8, cuts[1], cuts[2]), `${100 - px}%`, "top");
     html.push(row, link(await piece("-z", `${d.name} 화면`, 0, 1280, cuts[2], H), d.image, "100%", "top"));
   } else html.push(pic(await piece("", full, 0, 1280, 0, H), "100%", "top"));
-  details.push({ ...d, title, html });
+  details.push(html.join("\n"));
 }
 // 8 records
 const R = cfg.records;
@@ -283,13 +284,9 @@ ${pairs.join("\n")}
 <details>
 <summary>${pic(fold, "95%", "middle")}</summary>
 
-${details.map(d => `<details>
-<summary>${pic(d.title, "95%", "middle")}</summary>
 <p align="center">
-${d.html.join("\n")}
+${details.join("\n")}
 </p>
-
-</details>`).join("\n\n")}
 
 </details>
 
