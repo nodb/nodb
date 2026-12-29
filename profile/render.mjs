@@ -85,7 +85,8 @@ const link = (p, url, w, align) => url ? `<a href="${url}">${pic(p, w, align)}</
 
 // ---------- data ----------
 const FACE = 56;
-const { data: px } = await sharp(readFileSync(at("./avatar.png"))).ensureAlpha().resize(FACE, FACE, { fit: "cover" }).raw().toBuffer({ resolveWithObject: true });
+const face = file => sharp(readFileSync(at(file))).ensureAlpha().resize(FACE, FACE, { fit: "cover" }).raw().toBuffer();
+const FACES = { dark: await face("./avatar.png"), light: await face("./avatar-light.png") }; // the light one has no bright rim around the hat
 const GLYPH = { A: "01110 10001 10001 11111 10001 10001 10001", B: "11110 10001 10001 11110 10001 10001 11110", C: "01111 10000 10000 10000 10000 10000 01111", D: "11110 10001 10001 10001 10001 10001 11110", E: "11111 10000 10000 11110 10000 10000 11111", H: "10001 10001 10001 11111 10001 10001 10001", I: "111 010 010 010 010 010 111", N: "10001 11001 10101 10101 10011 10001 10001", O: "01110 10001 10001 10001 10001 10001 01110", " ": "0 0 0 0 0 0 0" };
 const nameCols = [...cfg.name].reduce((n, ch) => n + (GLYPH[ch]?.indexOf(" ") > 0 ? GLYPH[ch].split(" ")[0].length : 1) + 1, 1);
 const MIN = 27, pad = Math.max(0, MIN - nameCols) >> 1; // short names are centred on a wider grid
@@ -118,7 +119,7 @@ const HEADER_CSS = `<style>.w{animation:w ${LOOP}s ease-in-out infinite both}.n{
 const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.location}`, (c, mode) => {
   c = { ...c, squares: c.headerSquares ?? c.squares };
   // on a light card pale gaps wash the photo out, so there the gaps are thinner and the colors deeper
-  const pale = mode === "light", P = 368 / FACE, S = P - 1.4, F = pale ? P - .6 : S;
+  const px = FACES[mode], pale = mode === "light", P = 368 / FACE, S = P - 1.4, F = pale ? P - .6 : S;
   const tone = rgb => pale ? rgb.map(q => 255 * (q / 255) ** 1.35) : rgb; let out = ""; const diag = {};
   for (let y = 0; y < FACE; y++) for (let x = 0; x < FACE; x++) {
     const i = (y * FACE + x) * 4;
