@@ -7,7 +7,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg"><img src="./profile/cards/languages-light.svg" width="49%" alt="Languages: Java 59%, Python 11%, JavaScript 10%, C++ 4%, C 4%, Dart 4%, CMake 2%, Other 6%"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg"><img src="./profile/cards/streak-light.svg" width="100%" alt="57 contributions in the last year, longest streak 4 days, current streak 0 days"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/projects-dark.svg"><img src="./profile/cards/projects-light.svg" width="100%" alt="Projects"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-1-dark.svg"><img src="./profile/cards/project-1-light.svg" width="49%" alt="AI Contact (2025.07 – 08): 채팅 조회 응답 0.6초, 방 단위 JWT 인증과 Redis Pub/Sub 메시징. Java, Spring Boot, MySQL, Redis"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-1-dark.svg"><img src="./profile/cards/project-1-light.svg" width="49%" alt="AI Contact (2025.07 – 08): 채팅 조회 응답 2.8초 → 0.6초, 방 단위 JWT 인증과 Redis Pub/Sub 메시징. Java, Spring Boot, MySQL, Redis"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-2-dark.svg"><img src="./profile/cards/project-2-light.svg" width="49%" alt="CYM702 (2025.10 – 11): 삼성전자 C-Lab 헬스케어. 분석 서버 분리, 추론 지연 최대 50배 개선. Python, FastAPI, MSA, Locust"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-3-dark.svg"><img src="./profile/cards/project-3-light.svg" width="49%" alt="WattsUp (2025.08 – 10): 에너지 분석 플랫폼. INSERT 쿼리를 약 1,000회에서 1회로 축소. Java, Spring Boot, MySQL, ETL"></picture>
 <a href="https://github.com/lets-go-trip"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-4-dark.svg"><img src="./profile/cards/project-4-light.svg" width="49%" alt="treaXure (2025.04 – 06): 서울 명소 보물찾기 미션 플랫폼. 로그인, 도메인 설계, AWS 배포. Java, JPA, Vue.js, AWS"></picture></a>
@@ -21,7 +21,7 @@
 <details>
 <summary><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/detail-19ece5-title-dark.svg"><img src="./profile/cards/detail-19ece5-title-light.svg" width="95%" align="middle" alt="AI Contact: 채팅 플랫폼"></picture></summary>
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/detail-19ece5-dark.svg"><img src="./profile/cards/detail-19ece5-light.svg" width="100%" align="top" alt="AI Contact. 유형: 팀 프로젝트. 기간: 2025.07 – 2025.08. 수상: SSAFY 공통 프로젝트 우수상 1등 (2025.08). 저장소: 비공개. 기술: Java, Spring Boot, Spring Security, MySQL, Redis. 상세: Redis Pub/Sub로 여러 WebSocket 서버 사이의 메시지 전달 구현. 방 단위 JWT 인증으로, 권한 없는 사용자의 URL 직접 접근 차단. 인증 방식을 시제품과 부하 테스트로 검증 (평균 15ms 미만). 채팅 조회를 개선해 응답 시간 0.6초 달성. 1,000줄 이상의 단위·통합 테스트 작성"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/detail-19ece5-dark.svg"><img src="./profile/cards/detail-19ece5-light.svg" width="100%" align="top" alt="AI Contact. 유형: 팀 프로젝트. 기간: 2025.07 – 2025.08. 수상: SSAFY 공통 프로젝트 우수상 1등 (2025.08). 저장소: 비공개. 기술: Java, Spring Boot, Spring Security, MySQL, Redis. 상세: Redis Pub/Sub로 여러 WebSocket 서버 사이의 메시지 전달 구현. 방 단위 JWT 인증으로, 권한 없는 사용자의 URL 직접 접근 차단. 인증 방식을 시제품과 부하 테스트로 검증 (평균 15ms 미만). 채팅 조회를 개선해 응답 시간 2.8초 → 0.6초로 단축. 1,000줄 이상의 단위·통합 테스트 작성"></picture>
 </p>
 
 </details>

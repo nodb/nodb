@@ -28,7 +28,7 @@
   ],
   "hideLanguages": ["Jupyter Notebook"],
   "projects": [
-    { "name": "AI Contact", "period": "2025.07 – 08", "text": "채팅 조회 응답 0.6초, 방 단위 JWT 인증과 Redis Pub/Sub 메시징", "language": "Java", "tags": ["Spring Boot", "MySQL", "Redis"] },
+    { "name": "AI Contact", "period": "2025.07 – 08", "text": "채팅 조회 응답 2.8초 → 0.6초, 방 단위 JWT 인증과 Redis Pub/Sub 메시징", "language": "Java", "tags": ["Spring Boot", "MySQL", "Redis"] },
     { "name": "CYM702", "period": "2025.10 – 11", "text": "삼성전자 C-Lab 헬스케어. 분석 서버 분리, 추론 지연 최대 50배 개선", "language": "Python", "tags": ["FastAPI", "MSA", "Locust"] },
     { "name": "WattsUp", "period": "2025.08 – 10", "text": "에너지 분석 플랫폼. INSERT 쿼리를 약 1,000회에서 1회로 축소", "language": "Java", "tags": ["Spring Boot", "MySQL", "ETL"] },
     { "name": "treaXure", "period": "2025.04 – 06", "text": "서울 명소 보물찾기 미션 플랫폼. 로그인, 도메인 설계, AWS 배포", "language": "Java", "tags": ["JPA", "Vue.js", "AWS"], "link": "https://github.com/lets-go-trip" },
@@ -46,7 +46,7 @@
         "Redis Pub/Sub로 여러 WebSocket 서버 사이의 메시지 전달 구현",
         "방 단위 JWT 인증으로, 권한 없는 사용자의 URL 직접 접근 차단",
         "인증 방식을 시제품과 부하 테스트로 검증 (평균 15ms 미만)",
-        "채팅 조회를 개선해 응답 시간 0.6초 달성",
+        "채팅 조회를 개선해 응답 시간 2.8초 → 0.6초로 단축",
         "1,000줄 이상의 단위·통합 테스트 작성"
       ],
       "links": [] },
