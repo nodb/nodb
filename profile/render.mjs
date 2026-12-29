@@ -216,8 +216,9 @@ for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save
 }, undefined, [i % 2 ? -5 : 0, 0, 640, 228]) });
 // 7b fold-out details: one card per project, with the title in a band at the top
 const slug = s => createHash("sha1").update(s).digest("hex").slice(0, 6);
-const fold = await save("fold", 1280, 72, "프로젝트 상세 설명 펼치기", c => head(c, "details", `cat ~/projects/*.md  ${cfg.details.length}`) + text(1240, 43, "프로젝트 상세 설명 펼치기", 17, c.accent, { bold: 1, end: 1 }));
-const details = [], PART = v => `${+(v * .95).toFixed(2)}%`; // as wide as the fold card, which leaves room for the triangle
+const fold = await save("fold", 1280, 72, "프로젝트 상세 설명 펼치기 / 접기", c => head(c, "details", `cat ~/projects/*.md  ${cfg.details.length}`) + text(1212, 43, "프로젝트 상세 설명 펼치기 / 접기", 17, c.accent, { bold: 1, end: 1 }) +
+  `<path d="M1224 33L1231 26L1238 33M1224 41L1231 48L1238 41" fill="none" stroke="${c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`);
+const details = [];
 for (const d of cfg.details) {
   const id = slug(d.name), TOP = 68;
   // left: facts, tools and links; right: what was done; bottom: a screenshot. Everything is placed once on one big card...
@@ -252,13 +253,13 @@ for (const d of cfg.details) {
   const piece = (tag, label, x, w, y0, y1) => save(`detail-${id}${tag}`, 1280, H, label, c => parts.filter(p => p.x1 > x && p.x0 < x + w && p.y1 > y0 && p.y0 < y1).map(p => p.draw(c)).join(""), undefined, [x, y0, w, y1 - y0 + (y1 === H ? GAP * 2 : 0)]);
   const html = [];
   if (d.links.length) {
-    html.push(pic(await piece("-a", full, 0, 1280, 0, cuts[1]), PART(100), "top"));
+    html.push(pic(await piece("-a", full, 0, 1280, 0, cuts[1]), "100%", "top"));
     const widths = d.links.length > 1 ? [16, 17] : [33]; let px = 0, row = ""; // percent of the card; the link pieces are the clickable ones
-    for (const [i, [label, url]] of d.links.entries()) { row += link(await piece(`-l${i + 1}`, `${d.name} ${label}`, px * 12.8, widths[i] * 12.8, cuts[1], cuts[2]), url, PART(widths[i]), "top"); px += widths[i]; }
-    row += pic(await piece("-r", "", px * 12.8, (100 - px) * 12.8, cuts[1], cuts[2]), PART(100 - px), "top");
-    html.push(row, link(await piece("-z", `${d.name} 화면`, 0, 1280, cuts[2], H), d.image, PART(100), "top"));
-  } else html.push(pic(await piece("", full, 0, 1280, 0, H), PART(100), "top"));
-  details.push(...html.map(row => "&emsp13;&emsp13;&emsp14;" + row)) /* the blanks are as wide as the triangle */;
+    for (const [i, [label, url]] of d.links.entries()) { row += link(await piece(`-l${i + 1}`, `${d.name} ${label}`, px * 12.8, widths[i] * 12.8, cuts[1], cuts[2]), url, `${widths[i]}%`, "top"); px += widths[i]; }
+    row += pic(await piece("-r", "", px * 12.8, (100 - px) * 12.8, cuts[1], cuts[2]), `${100 - px}%`, "top");
+    html.push(row, link(await piece("-z", `${d.name} 화면`, 0, 1280, cuts[2], H), d.image, "100%", "top"));
+  } else html.push(pic(await piece("", full, 0, 1280, 0, H), "100%", "top"));
+  details.push(...html);
 }
 // 8 records
 const R = cfg.records;
@@ -272,6 +273,7 @@ const footer = await save("footer", 1280, 132, "git push origin main: Everything
   Array.from({ length: 60 }, (_, i) => sq(40 + i * 20, 72, 16.5, c.squares[0], 3) + pop(.3 + i * .04, sq(40 + i * 20, 72, 16.5, c.squares[1 + Math.floor(i / 60 * 4)], 3))).join("") + pop(2.9, text(1238, 50, "Everything up-to-date", 18, c.dim, { end: 1 })));
 
 // ---------- README ----------
+// GitHub always draws a triangle on <summary>. sub/sup make it tiny and slide the card over it, so only the card shows.
 const pairs = []; for (let i = 0; i < projects.length; i += 2) pairs.push(projects.slice(i, i + 2).map(p => link(p, p.link, "50%")).join(""));
 writeFileSync(at("../README.md"), `<!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
 <p align="center">
@@ -281,14 +283,10 @@ ${[streak, pHead].map(c => pic(c, "100%")).join("\n")}
 ${pairs.join("\n")}
 </p>
 
-<details>
-<summary>${pic(fold, "95%", "middle")}</summary>
-
-<p>
-${details.join("<br>\n")}
-</p>
-
-</details>
+<div><sub><sub><details><summary align="center"><sup><sup>${pic(fold, "100%")}</sup></sup></summary>
+<p align="center">
+${details.join("\n")}
+</p></details></sub></sub></div>
 
 <p align="center">
 ${pic(records, "100%")}
