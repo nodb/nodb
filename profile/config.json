@@ -49,7 +49,8 @@
         "채팅 조회를 개선해 응답 시간 2.8초 → 0.6초로 단축",
         "1,000줄 이상의 단위·통합 테스트 작성"
       ],
-      "links": [] },
+      "links": [],
+      "shot": "ai-contact.webp" },
     { "name": "CYM702",
       "summary": "삼성전자 C-Lab 헬스케어 이미지 분석",
       "kind": "팀 프로젝트",
@@ -61,7 +62,8 @@
         "요청마다 반복되던 KNN 모델 학습을 캐싱과 사전 로딩으로 제거해 추론 지연 최대 50배 개선",
         "Locust로 부하 테스트 진행"
       ],
-      "links": [] },
+      "links": [],
+      "shot": "cym702.webp" },
     { "name": "WattsUp",
       "summary": "에너지 분석 플랫폼",
       "kind": "팀 프로젝트",
@@ -72,7 +74,8 @@
         "Repository 패턴으로 저장 로직 분리",
         "데이터 수집·적재 ETL 파이프라인 자동화"
       ],
-      "links": [] },
+      "links": [],
+      "shot": "wattsup.webp" },
     { "name": "treaXure",
       "summary": "서울 명소 기반 보물찾기 미션 플랫폼",
       "kind": "팀 프로젝트 (2인)",
