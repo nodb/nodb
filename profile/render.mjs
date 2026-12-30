@@ -231,7 +231,7 @@ const details = [];
 for (const d of cfg.details) {
   const id = slug(d.name), TOP = 68;
   // left: facts, tools and links; right: what was done; bottom: a screenshot. Everything is placed once on one big card...
-  const facts = [["유형", d.kind], ["역할", d.role], ["수상", d.award], ["저장소", d.links.length ? "" : "비공개"]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, 17.5, 278)]);
+  const facts = [["유형", d.kind], ["역할", d.role], ["수상", d.award], ["저장소", d.repo ?? (d.links.length ? "" : "비공개")]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, 17.5, 278)]);
   const parts = [], put = (x0, x1, y0, y1, draw) => parts.push({ x0, x1, y0, y1, draw }), line = (x, y, t, size, col, o) => put(x, x + width(t, size), y - size, y + 7, c => text(x, y, t, size, c[col], o));
   put(0, 1280, 0, TOP, c => `<path d="M2 ${TOP}V19A17 17 0 0 1 19 2H1261A17 17 0 0 1 1278 19V${TOP}Z" fill="${c.tile}"/><path d="M2 ${TOP}H1278" stroke="${c.border}" stroke-width="2"/>` +
     sq(40, 28, 13, c.squares[3], 2) + text(63, 42, d.name, 21, c.text, { bold: 1 }) + text(63 + width(d.name, 21) + 18, 42, d.summary, 18, blend(c.dim, c.text, .55)) + text(1240, 42, d.period, 16.5, blend(c.dim, c.text, .55), { end: 1 }));

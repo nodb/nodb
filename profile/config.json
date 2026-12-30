@@ -38,7 +38,7 @@
   "details": [
     { "name": "AI Contact",
       "summary": "채팅 플랫폼",
-      "kind": "팀 프로젝트",
+      "kind": "팀 프로젝트", "repo": "GitLab, 비공개",
       "period": "2025.07 – 2025.08",
       "award": "SSAFY 공통 프로젝트 우수상 1등 (2025.08)",
       "tech": ["Java", "Spring Boot", "Spring Security", "MySQL", "Redis"],
@@ -53,7 +53,7 @@
       "shot": "ai-contact.webp" },
     { "name": "CYM702",
       "summary": "삼성전자 C-Lab 헬스케어 이미지 분석",
-      "kind": "팀 프로젝트",
+      "kind": "팀 프로젝트", "repo": "GitLab, 비공개",
       "period": "2025.10 – 2025.11",
       "tech": ["Python", "FastAPI", "Locust"],
       "items": [
@@ -66,7 +66,7 @@
       "shot": "cym702.webp" },
     { "name": "WattsUp",
       "summary": "에너지 분석 플랫폼",
-      "kind": "팀 프로젝트",
+      "kind": "팀 프로젝트", "repo": "GitLab, 비공개",
       "period": "2025.08 – 2025.10",
       "tech": ["Java", "Spring Boot", "MySQL"],
       "items": [
