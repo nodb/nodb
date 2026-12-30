@@ -233,7 +233,7 @@ const fold = await save("fold", 1280, 72, "프로젝트 상세 설명 펼치기 
   undefined, [0, 0, 1280, 72], c => `<path d="M1 71V19A18 18 0 0 1 19 1H1261A18 18 0 0 1 1279 19V71Z" fill="${c.card}" stroke="${c.border}" stroke-width="2"/>`);
 // shown right under the button when open: same size, pale blue like the title bands. It is the summary of a second <details> with the same name,
 // so clicking it opens that empty one and the browser closes the first
-const groups = cfg.about.map((b, g) => [b.label, cfg.details.filter(d => era(d.period).g === g).length]).filter(([, n]) => n).map(x => x.join(" ")).join(" · ");
+const groups = cfg.about.filter((b, g) => cfg.details.some(d => era(d.period).g === g)).map(b => b.label).join(" · ");
 const foldOpen = await save("fold-open", 1280, 72, "프로젝트 상세 설명 접기", c => text(40, 43, "프로젝트 상세 설명", 20, c.text, { bold: 1 }) + text(40 + width("프로젝트 상세 설명", 20) + 14, 43, groups, 16, c.dim) + text(1212, 43, "close", 15.5, c.accent, { bold: 1, end: 1 }) +
   arrow(c, -90) + nudge(c, true), undefined, [0, 0, 1280, 72],
   c => `<path d="M1 0V53A18 18 0 0 0 19 71H1261A18 18 0 0 0 1279 53V0" fill="${c.branchBand ? blend(c.card, c.accent, .2) : blend(c.tile, c.accent, .26)}" stroke="${c.border}" stroke-width="2"/>`);
