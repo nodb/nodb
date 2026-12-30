@@ -225,14 +225,17 @@ for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save
 }, c => ({ glow: () => era(p.period).hue(c) }), [i % 2 ? -5 : 0, 0, 640, 228]) });
 // 7b fold-out details: one card per project, with the title in a band at the top
 const slug = s => createHash("sha1").update(s).digest("hex").slice(0, 6);
-const fold = await save("fold", 1280, 72, "프로젝트 상세 설명 펼치기 / 접기", c => head(c, "details", `cat ~/projects/*.md  ${cfg.details.length}`) + text(1216, 43, "open", 19, c.accent, { bold: 1, end: 1 }) +
-  `<path d="M1233 28V44M1226 37L1233 44L1240 37" fill="none" stroke="${c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+// same glyph as the "open ->" on the project cards, turned; and a small chevron that nudges to invite a click
+const arrow = (c, deg) => `<g transform="rotate(${deg} 1230.7 37.5)">${text(1230.7, 43, "->", 15.5, c.accent, { bold: 1, mid: 1 })}</g>`;
+const nudge = (c, up) => `<style>.t{animation:t 1.6s ease-in-out infinite}@keyframes t{0%,60%,100%{transform:none}30%{transform:translateY(${up ? -6 : 6}px)}}</style><path class="t" d="${up ? "M632 30L640 22L648 30" : "M632 42L640 50L648 42"}" fill="none" stroke="${c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const fold = await save("fold", 1280, 72, "프로젝트 상세 설명 펼치기 / 접기", c => head(c, "details", `cat ~/projects/*.md  ${cfg.details.length}`) + text(1212, 43, "open", 15.5, c.accent, { bold: 1, end: 1 }) +
+  arrow(c, 90) + nudge(c),
   undefined, [0, 0, 1280, 72], c => `<path d="M1 71V19A18 18 0 0 1 19 1H1261A18 18 0 0 1 1279 19V71Z" fill="${c.card}" stroke="${c.border}" stroke-width="2"/>`);
 // shown right under the button when open: same size, pale blue like the title bands. It is the summary of a second <details> with the same name,
 // so clicking it opens that empty one and the browser closes the first
 const groups = cfg.about.map((b, g) => [b.label, cfg.details.filter(d => era(d.period).g === g).length]).filter(([, n]) => n).map(x => x.join(" ")).join(" · ");
-const foldOpen = await save("fold-open", 1280, 72, "프로젝트 상세 설명 접기", c => text(40, 43, "프로젝트 상세 설명", 20, c.text, { bold: 1 }) + text(40 + width("프로젝트 상세 설명", 20) + 14, 43, groups, 16, c.dim) + text(1216, 43, "close", 19, c.accent, { bold: 1, end: 1 }) +
-  `<path d="M1233 44V28M1226 35L1233 28L1240 35" fill="none" stroke="${c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`, undefined, [0, 0, 1280, 72],
+const foldOpen = await save("fold-open", 1280, 72, "프로젝트 상세 설명 접기", c => text(40, 43, "프로젝트 상세 설명", 20, c.text, { bold: 1 }) + text(40 + width("프로젝트 상세 설명", 20) + 14, 43, groups, 16, c.dim) + text(1212, 43, "close", 15.5, c.accent, { bold: 1, end: 1 }) +
+  arrow(c, -90) + nudge(c, true), undefined, [0, 0, 1280, 72],
   c => `<path d="M1 0V53A18 18 0 0 0 19 71H1261A18 18 0 0 0 1279 53V0" fill="${c.branchBand ? blend(c.card, c.accent, .2) : blend(c.tile, c.accent, .26)}" stroke="${c.border}" stroke-width="2"/>`);
 // the cards of one affiliation sit inside one big card: a head, side edges drawn by every card piece, and a bottom
 const M = 28, OW = 1280 + M * 2;
