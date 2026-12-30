@@ -50,7 +50,7 @@ function wrap(s, size, max) {
   for (const w of s.split(" ")) { const t = (lines.at(-1) + " " + w).trim(); width(t, size) > max && lines.at(-1) ? lines.push(w) : lines[lines.length - 1] = t; }
   return lines;
 }
-async function save(name, w, h, label, draw, fx, view = [0, 0, w, h + GAP]) {
+async function save(name, w, h, label, draw, fx, view = [0, 0, w, h + GAP], frame) {
   for (const mode of ["light", "dark"]) {
     const c = cfg.colors[mode], raw = draw(c, mode), body = name === "header" ? raw : wave(raw, c, w, h, fx?.(c));
     const used = { 500: "", 800: "" };
@@ -64,7 +64,7 @@ async function save(name, w, h, label, draw, fx, view = [0, 0, w, h + GAP]) {
 svg{font-weight:500}text{font-family:J,K,ui-monospace,monospace;white-space:pre}
 ${name === "header" ? "" : WAVE_CSS}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
-<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="18" fill="${c.card}" stroke="${c.border}" stroke-width="2"/>
+${frame ? frame(c) : `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="18" fill="${c.card}" stroke="${c.border}" stroke-width="2"/>`}
 ${body}
 </svg>\n`);
   }
@@ -211,7 +211,7 @@ const streak = await save("streak", 1280, 292, `${total} contributions in the la
 // 7 projects, colored like the branch of the about card that each one started on
 const era = period => {
   const g = Math.max(0, cfg.about.findIndex(b => b.date <= period.slice(0, 7))), hue = c => c.branches[g % c.branches.length];
-  return { hue, tint: c => ({ ...c, accent: hue(c), tile: c.branchBand?.[g % c.branches.length] ?? blend(c.tile, hue(c), .26), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) }) };
+  return { g, hue, tint: c => ({ ...c, accent: hue(c), tile: c.branchBand?.[g % c.branches.length] ?? blend(c.tile, hue(c), .26), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) }) };
 };
 const pHead = await save("projects", 1280, 72, "Projects", c => head(c, "projects", `ls ~/projects  ${cfg.projects.length}`));
 const projects = [];
@@ -225,10 +225,33 @@ for (const [i, p] of cfg.projects.entries()) projects.push({ ...p, ...await save
 }, c => ({ glow: () => era(p.period).hue(c) }), [i % 2 ? -5 : 0, 0, 640, 228]) });
 // 7b fold-out details: one card per project, with the title in a band at the top
 const slug = s => createHash("sha1").update(s).digest("hex").slice(0, 6);
-const fold = await save("fold", 1280, 72, "프로젝트 상세 설명 펼치기 / 접기", c => head(c, "details", `cat ~/projects/*.md  ${cfg.details.length}`) + text(1212, 43, "프로젝트 상세 설명 펼치기 / 접기", 17, c.accent, { bold: 1, end: 1 }) +
-  `<path d="M1224 33L1231 26L1238 33M1224 41L1231 48L1238 41" fill="none" stroke="${c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`);
+const fold = await save("fold", 1280, 72, "프로젝트 상세 설명 펼치기 / 접기", c => head(c, "details", `cat ~/projects/*.md  ${cfg.details.length}`) + text(1216, 43, "open", 19, c.accent, { bold: 1, end: 1 }) +
+  `<path d="M1233 28V44M1226 37L1233 44L1240 37" fill="none" stroke="${c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  undefined, [0, 0, 1280, 72], c => `<path d="M1 71V19A18 18 0 0 1 19 1H1261A18 18 0 0 1 1279 19V71Z" fill="${c.card}" stroke="${c.border}" stroke-width="2"/>`);
+// shown right under the button when open: same size, pale blue like the title bands. It is the summary of a second <details> with the same name,
+// so clicking it opens that empty one and the browser closes the first
+const groups = cfg.about.map((b, g) => [b.label, cfg.details.filter(d => era(d.period).g === g).length]).filter(([, n]) => n).map(x => x.join(" ")).join(" · ");
+const foldOpen = await save("fold-open", 1280, 72, "프로젝트 상세 설명 접기", c => text(40, 43, "프로젝트 상세 설명", 20, c.text, { bold: 1 }) + text(40 + width("프로젝트 상세 설명", 20) + 14, 43, groups, 16, c.dim) + text(1216, 43, "close", 19, c.accent, { bold: 1, end: 1 }) +
+  `<path d="M1233 44V28M1226 35L1233 28L1240 35" fill="none" stroke="${c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`, undefined, [0, 0, 1280, 72],
+  c => `<path d="M1 0V53A18 18 0 0 0 19 71H1261A18 18 0 0 0 1279 53V0" fill="${c.branchBand ? blend(c.card, c.accent, .2) : blend(c.tile, c.accent, .26)}" stroke="${c.border}" stroke-width="2"/>`);
+// the cards of one affiliation sit inside one big card: a head, side edges drawn by every card piece, and a bottom
+const M = 28, OW = 1280 + M * 2;
+// the affiliation sits as a name tag in a gap of the frame line
+const groupHead = (about, count, { hue }) => {
+  const x0 = 40 * OW / 1280 - M, x1 = x0 + width(about.label, 26) + 16, e = x1 + width(about.school, 19) + 12, r = 1240 * OW / 1280 - M, st = r - width(about.span, 19) - 12;
+  return save(`group-${about.label.toLowerCase()}`, 1280, 50, `${about.label} ${about.school}, ${about.span}, 프로젝트 ${count}개`, c =>
+    text(x0, 27, about.label, 26, hue(c), { bold: 1 }) + text(x1, 27, about.school, 19, c.dim) + text(r, 25, about.span, 19, c.dim, { end: 1 }),
+    c => ({ glow: () => hue(c) }), [-M, 0, OW, 50],
+    c => `<path d="M-27 50V36A18 18 0 0 1 -9 18H${n1(x0 - 12)}M${n1(e)} 18H${n1(st)}M${n1(r + 12)} 18H1289A18 18 0 0 1 1307 36V50" fill="none" stroke="${hue(c)}" stroke-width="2"/>`);
+};
+const groupEnd = (about, { hue }) => save(`group-${about.label.toLowerCase()}-end`, 1280, 40, "", () => "", undefined, [-M, 0, OW, 40],
+  c => `<path d="M-27 0A18 18 0 0 0 -9 18H1289A18 18 0 0 0 1307 0" fill="none" stroke="${hue(c)}" stroke-width="2"/>`);
 const details = [];
+let open; // the affiliation whose big card is being filled
+const close = async () => open && details.push(pic(await groupEnd(cfg.about[open.g], open), "100%", "top"));
 for (const d of cfg.details) {
+  const group = era(d.period);
+  if (group.g !== open?.g) { await close(); open = group; details.push(pic(await groupHead(cfg.about[group.g], cfg.details.filter(x => era(x.period).g === group.g).length, group), "100%", "top")); }
   const id = slug(d.name), TOP = 68;
   // left: facts, tools and links; right: what was done; bottom: a screenshot. Everything is placed once on one big card...
   const facts = [["유형", d.kind], ["역할", d.role], ["수상", d.award], ["저장소", d.repo ?? (d.links.length ? "" : "비공개")]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, 17.5, 278)]);
@@ -260,17 +283,19 @@ for (const d of cfg.details) {
   cuts.push(H);
   const full = `${d.name}: ${d.summary}. 기간: ${d.period}. ${facts.map(f => `${f[0]}: ${f[1].join(" ")}`).join(". ")}. 기술: ${d.tech.join(", ")}. 상세: ${d.items.join(". ")}`;
   const { hue, tint } = era(d.period);
-  const piece = (tag, label, x, w, y0, y1) => save(`detail-${id}${tag}`, 1280, H, label, c => parts.filter(p => p.x1 > x && p.x0 < x + w && p.y1 > y0 && p.y0 < y1).map(p => p.draw(tint(c))).join(""), c => ({ glow: () => hue(c) }), [x, y0, w, y1 - y0 + (y1 === H ? GAP * 2 : 0)]);
+  const piece = (tag, label, x, w, y0, y1) => save(`detail-${id}${tag}`, 1280, H, label, c => parts.filter(p => p.x1 > x && p.x0 < x + w && p.y1 > y0 && p.y0 < y1).map(p => p.draw(tint(c))).join(""), c => ({ glow: () => hue(c) }), [x, y0, w, y1 - y0 + (y1 === H ? GAP * 2 : 0)],
+    c => `<rect x="-27" y="-50" width="1334" height="${H + 100}" fill="none" stroke="${hue(c)}" stroke-width="2"/><rect x="1" y="1" width="1278" height="${H - 2}" rx="18" fill="${c.card}" stroke="${c.border}" stroke-width="2"/>`);
   const html = [];
   if (d.links.length) {
-    html.push(pic(await piece("-a", full, 0, 1280, 0, cuts[1]), "100%", "top"));
-    const widths = d.links.length > 1 ? [16, 17] : [33]; let px = 0, row = ""; // percent of the card; the link pieces are the clickable ones
-    for (const [i, [label, url]] of d.links.entries()) { row += link(await piece(`-l${i + 1}`, `${d.name} ${label}`, px * 12.8, widths[i] * 12.8, cuts[1], cuts[2]), url, `${widths[i]}%`, "top"); px += widths[i]; }
-    row += pic(await piece("-r", "", px * 12.8, (100 - px) * 12.8, cuts[1], cuts[2]), `${100 - px}%`, "top");
-    html.push(row, pic(await piece("-z", `${d.name} 화면`, 0, 1280, cuts[2], H), "100%", "top"));
-  } else html.push(pic(await piece("", full, 0, 1280, 0, H), "100%", "top"));
+    html.push(pic(await piece("-a", full, -M, OW, 0, cuts[1]), "100%", "top"));
+    const widths = d.links.length > 1 ? [17, 16] : [33]; let px = 0, row = ""; // percent of the card; the link pieces are the clickable ones
+    for (const [i, [label, url]] of d.links.entries()) { row += link(await piece(`-l${i + 1}`, `${d.name} ${label}`, px * OW / 100 - M, widths[i] * OW / 100, cuts[1], cuts[2]), url, `${widths[i]}%`, "top"); px += widths[i]; }
+    row += pic(await piece("-r", "", px * OW / 100 - M, (100 - px) * OW / 100, cuts[1], cuts[2]), `${100 - px}%`, "top");
+    html.push(row, pic(await piece("-z", `${d.name} 화면`, -M, OW, cuts[2], H), "100%", "top"));
+  } else html.push(pic(await piece("", full, -M, OW, 0, H), "100%", "top"));
   details.push(...html);
 }
+await close();
 // 8 records
 const R = cfg.records;
 const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
@@ -293,7 +318,8 @@ ${[streak, pHead].map(c => pic(c, "100%")).join("\n")}
 ${pairs.join("\n")}
 </p>
 
-<div><sub><sub><details><summary align="center"><sup><sup>${pic(fold, "100%")}</sup></sup></summary>
+<div><sub><sub><details name="projects"><summary align="center"><sup><sup>${pic(fold, "100%")}</sup></sup></summary>
+<details name="projects"><summary align="center"><sup><sup><sup>${pic(foldOpen, "100%")}</sup></sup></sup></summary></details>
 <p align="center">
 ${details.join("\n")}
 </p></details></sub></sub></div>
