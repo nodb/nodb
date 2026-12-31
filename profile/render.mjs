@@ -222,13 +222,11 @@ const PY = 50, PH = 218, PS = PH + GAP, pRows = Math.ceil(cfg.projects.length / 
 // the frame's title and, smaller after it, what it holds: the same pair as a group head, sized for the frame's scale
 const pTag = "Projects", pSub = "대표 프로젝트 요약", tx = 40 * OW / 1280 - M, pSubX = tx + width(pTag, 26) + 16.7;
 const projects = [];
-// the foot of the frame is its own piece, floated: it takes no height, so the margin above the next heading hides behind it
-const FOOT = 40, PC = PB + 1 - FOOT; // the frame's bottom line is 2 wide, centred on PB
 const boxAt = (X, Y) => `<rect x="${X + 1}" y="${Y + 1}" width="633" height="216" rx="18" fill="__CARD__" stroke="__LINE__" stroke-width="2"/>`;
 const sixFrame = (c, boxes) => `<path d="M${n1(tx - 12)} 18H-9A18 18 0 0 0 -27 36V${PB - 18}A18 18 0 0 0 -9 ${PB}H1289A18 18 0 0 0 1307 ${PB - 18}V36A18 18 0 0 0 1289 18H${n1(pSubX + width(pSub, 18.8) + 12)}" fill="none" stroke="${c.accent}" stroke-width="2"/>` + boxes.replaceAll("__CARD__", c.card).replaceAll("__LINE__", c.border);
 for (const [i, p] of cfg.projects.entries()) {
   const r = i >> 1, X = i % 2 ? 645 : 0, Y = PY + r * PS, L = X + 40, R = X + 595;
-  const y0 = r ? Y - GAP / 2 : 6, /* the first row drops the blank above the tag */ y1 = r === pRows - 1 ? PC : Y + PH + GAP / 2;
+  const y0 = r ? Y - GAP / 2 : 6, /* the first row drops the blank above the tag */ y1 = r === pRows - 1 ? PB + GAP : Y + PH + GAP / 2;
   const label = `${i ? "" : `${pTag}, ${pSub}. `}${p.name} (${p.period}): ${p.text}. ${[p.language, ...p.tags].join(", ")}`;
   projects.push({ ...p, ...await save(`project-${i + 1}`, 1280, PB, label, base => {
     const c = era(p.period).tint(base);
@@ -241,18 +239,17 @@ for (const [i, p] of cfg.projects.entries()) {
   }, c => ({ glow: (x, y) => y < PY ? c.accent : era(p.period).hue(c) }), [i % 2 ? 640 : -M, y0, OW / 2, y1 - y0],
     c => sixFrame(c, boxAt(X, Y))) });
 }
-const lastY = PY + (pRows - 1) * PS;
-const projectFoot = await save("project-foot", 1280, PB, "", () => "", undefined, [-M, PC, OW, FOOT],
-  c => sixFrame(c, cfg.projects.slice((pRows - 1) * 2).map((p, i) => boxAt(i ? 645 : 0, lastY)).join("")));
 // 7b fold-out details: one card per project, with the title in a band at the top
 const slug = s => createHash("sha1").update(s).digest("hex").slice(0, 6);
 const HINT = 35, CLOSE = 45; // px
 // every "open" strip and "close" box lives in one file, picked by #fragment: images of one file share one clock, so all the chevrons move together
 // (each separate file starts its own clock when first drawn, and the close boxes are first drawn when a group opens)
 const folds = [], foldPic = (key, label, height) => ({ name: "group-fold-hint", label, frag: key, height });
-// pushing a head down uncovers GitHub's <summary> triangle above it: a small patch in the page color, pushed down the same way, lies over it
-for (const [mode, page] of [["light", "#ffffff"], ["dark", "#0d1117"]]) writeFileSync(at(`./cards/gap-${mode}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="14"><rect width="24" height="14" fill="${page}"/></svg>`);
-const patch = `<div align="center">${"<sub>".repeat(4)}${pic({ name: "gap", label: "" }, "24")}${"</sub>".repeat(4)}</div>`;
+// opening and closing tags for a chain of nested tags, outermost first
+const nest = tags => [tags.map(t => `<${t}>`).join(""), [...tags].reverse().map(t => `</${t}>`).join("")];
+const times = (n, ...tags) => Array.from({ length: n }, () => tags).flat();
+const SHIFT = { ssafy: [...times(8, "sub"), ...times(8, "sup")], seoultech: ["sup", ...times(7, "sub", "sup"), "sub"] };
+
 // the cards of one affiliation sit inside one big card: a head, side edges drawn by every card piece, and a bottom
 // each affiliation folds on its own, like the details bar: a head button, its frame of cards, and a close box at the very bottom
 const groupParts = async (about, count, group) => {
@@ -261,18 +258,24 @@ const groupParts = async (about, count, group) => {
     const c = tint(base);
     return text(40, 26, about.label, 25, hue(base), { bold: 1 }) + text(40 + width(about.label, 25) + 16, 26, about.school, 18, base.dim);
   }, c => ({ glow: () => hue(c) }), [0, 4, 1280, 45], c => `<path d="M1 49V35A18 18 0 0 1 19 17H1261A18 18 0 0 1 1279 35V49Z" fill="${c.card}"/><path d="M28 17H19A18 18 0 0 0 1 35V49M1279 49V35A18 18 0 0 0 1261 17H${n1(40 + width(about.label, 25) + 16 + width(about.school, 18) + 12)}" fill="none" stroke="${hue(c)}" stroke-width="2"/>`); // the name sits in a gap of the top line
-  // "open" and the chevron sit in their own strip, HINT pixels tall at every width: when open, the cards are pulled up over exactly this strip
+  // "open" and the chevron sit in their own strip under the head, HINT pixels tall at every width
   folds.push({ key, hue, tint });
   const hintPic = foldPic(`${key}-open`, `${about.label} 펼치기`, HINT), closePic = foldPic(`${key}-close`, `${about.label} 프로젝트 접기`, CLOSE);
+  // Two <details> of one name, so exactly one is open. The inner one holds the closed card (head and "open") and starts open;
+  // it sits in the outer summary, so a click opens the group, which closes the inner one and takes "open" away with it.
+  // "close" is a link into the closed card: following it reopens that card, which closes the group, and scrolls there.
+  // "open" is also a link, to the top of the group: it opens the group and changes the address, so that the next "close"
+  // has somewhere new to go (following the same address twice leaves the card under GitHub's top bar).
+  // The nested <sub>/<sup> shrink the summaries' triangles to nothing, and the outermost ones set the gaps between the
+  // cards: a <sub> moves a group down a little, a <sup> up.
+  const [open, shut] = nest(SHIFT[key] ?? SHIFT.ssafy);
+  const to = `<a href="#user-content-${key}-card">`;
   return {
-    head: `${details.length ? nextTag() : ""}${patch}\n<details name="${key}"><summary align="center">${"<sub>".repeat(12)}${pic(headPic, "100%", "top")}<br>${pic(hintPic, "100%", "top")}${"</sub>".repeat(12)}</summary>\n${"<sup>".repeat(12)}`,
-    tail: `<details name="${key}"><summary align="center">${pic(closePic, "100%", "top")}</summary></details>${"</sup>".repeat(12)}</details>`, // inside the same <sup>s, so it moves up with the cards; // same name, so opening it closes the group
+    head: `<div align="center">${open}<details name="${key}"><summary>\n<details name="${key}" open><summary></summary><a id="${key}-card"></a>${pic(headPic, "100%", "top")}<br><a href="#user-content-${key}-list">${pic(hintPic, "100%", "top")}</a></details>\n</summary>\n<a id="${key}-list"></a>${to}${pic(headPic, "100%", "top")}</a>`,
+    tail: `${to}${pic(closePic, "100%", "top")}</a></details>${shut}</div>`,
   };
 };
 const details = [];
-// the first group hangs in a <sub> and the later ones in a <sup>: same text size, but raised, which evens out the space around them
-let tag = "sub";
-const nextTag = () => `</${tag}><${tag = "sup"}>`;
 let open; // the affiliation whose big card is being filled
 const close = async () => open && details.push(open.tail);
 for (const d of cfg.details) {
@@ -352,22 +355,20 @@ const footer = await save("footer", 1280, 132, "git push origin main: Everything
 // ---------- README ----------
 // GitHub always draws a triangle on <summary>. sub/sup make it tiny and slide the card over it, so only the card shows.
 const pairs = []; for (let i = 0; i < projects.length; i += 2) pairs.push(projects.slice(i, i + 2).map(p => link(p, p.link, "50%", "top")).join(""));
-// the groups sit in two nested headings: the larger text is what lets the cards be pulled up far enough to cover the HINT strip
+const lift = nest(times(4, "sup"));
 writeFileSync(at("../README.md"), `<!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
 <div align="center">
 ${[header, about, stack].map(c => pic(c, "100%")).join("\n")}
 ${pic(stats, "50%")}${pic(languages, "50%")}
 ${[streak, records].map(c => pic(c, "100%")).join("\n")}
 ${pairs.join("\n")}
-${pic(projectFoot, "100%", "right")}
 </div>
 
-<h3><div><h3><sub>${details.join("\n")}
-</${tag}></h3></div></h3>
+${details.join("\n")}
 
 <p align="center">
-${links.map(l => link(l, l.url, "23%")).join("\n")}
-${pic(footer, "100%")}
+${links.map(l => lift[0] + link(l, l.url, "23%") + lift[1]).join("\n")}
+${lift[0]}${pic(footer, "100%")}${lift[1]}
 </p>
 `);
 console.log("Cards and README written.");
