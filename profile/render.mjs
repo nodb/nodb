@@ -55,7 +55,7 @@ function wrap(s, size, max) {
 }
 async function save(name, w, h, label, draw, fx, view = [0, 0, w, h + GAP], frame) {
   for (const mode of ["light", "dark"]) {
-    const c = cfg.colors[mode], raw = draw(c, mode), hint = name.endsWith("-hint"), body = name === "header" ? raw : wave(raw, c, w, h, fx?.(c));
+    const c = cfg.colors[mode], raw = draw(c, mode), body = name === "header" ? raw : wave(raw, c, w, h, fx?.(c));
     const used = { 500: "", 800: "" };
     for (const m of raw.matchAll(/<text([^>]*)>([^<]*)</g)) used[m[1].includes("800") ? 800 : 500] += m[2].replace(/&\w+;/g, "&<>\"");
     let css = "";
@@ -63,7 +63,7 @@ async function save(name, w, h, label, draw, fx, view = [0, 0, w, h + GAP], fram
       const chars = [...new Set(used[weight])].filter(ch => wide(ch) === (fam === "K")).join("");
       if (chars) css += `@font-face{font-family:${fam};font-weight:${weight};src:url(data:font/woff2;base64,${(await subsetFont(buf, chars, { targetFormat: "woff2" })).toString("base64")})}`;
     }
-    writeFileSync(at(`./cards/${name}-${mode}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" ${hint ? `width="100%" height="100%"` : `viewBox="${view.join(" ")}" width="${view[2]}" height="${view[3]}"`} role="img" aria-label="${esc(label)}"><style>${css}
+    writeFileSync(at(`./cards/${name}-${mode}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view.join(" ")}" width="${view[2]}" height="${view[3]}" role="img" aria-label="${esc(label)}"><style>${css}
 svg{font-weight:500}text{font-family:J,K,ui-monospace,monospace;white-space:pre}
 ${name === "header" ? "" : WAVE_CSS}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
@@ -83,7 +83,7 @@ const icon = (key, x, y, size, c) => {
   return `<path transform="translate(${x} ${y}) scale(${s})" fill="${fill}" d="${i.path}"/>`;
 };
 
-const pic = ({ name, label, frag, height }, w, align) => `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${name}-dark.svg${frag ? `#${frag}` : ""}"><img src="./profile/cards/${name}-light.svg${frag ? `#${frag}` : ""}" width="${w}"${height ? ` height="${height}"` : ""}${align ? ` align="${align}"` : ""} alt="${esc(label)}"></picture>`;
+const pic = ({ name, label, frag }, w, align) => `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${name}-dark.svg${frag ? `#${frag}` : ""}"><img src="./profile/cards/${name}-light.svg${frag ? `#${frag}` : ""}" width="${w}"${align ? ` align="${align}"` : ""} alt="${esc(label)}"></picture>`;
 const link = (p, url, w, align) => url ? `<a href="${url}">${pic(p, w, align)}</a>` : pic(p, w, align);
 
 // ---------- data ----------
@@ -241,14 +241,16 @@ for (const [i, p] of cfg.projects.entries()) {
 }
 // 7b fold-out details: one card per project, with the title in a band at the top
 const slug = s => createHash("sha1").update(s).digest("hex").slice(0, 6);
-const HINT = 35, CLOSE = 45; // px
+const HINT = 60; // height of the "open" strip and the "close" box, in card units: one file has one shape
 // every "open" strip and "close" box lives in one file, picked by #fragment: images of one file share one clock, so all the chevrons move together
 // (each separate file starts its own clock when first drawn, and the close boxes are first drawn when a group opens)
-const folds = [], foldPic = (key, label, height) => ({ name: "group-fold-hint", label, frag: key, height });
+const folds = [], foldPic = (key, label) => ({ name: "group-toggle", label, frag: key });
 // opening and closing tags for a chain of nested tags, outermost first
 const nest = tags => [tags.map(t => `<${t}>`).join(""), [...tags].reverse().map(t => `</${t}>`).join("")];
 const times = (n, ...tags) => Array.from({ length: n }, () => tags).flat();
-const SHIFT = { ssafy: [...times(8, "sub"), ...times(8, "sup")], seoultech: ["sup", ...times(7, "sub", "sup"), "sub"] };
+// GitHub keeps at most two <sub> and two <sup> inside one another, so they only set positions; <samp> nests freely
+const SHIFT = { ssafy: ["sub", "sub"], seoultech: ["sup", "sub", "sup", "sub"] };
+const SHRINK = times(20, "samp");
 
 // the cards of one affiliation sit inside one big card: a head, side edges drawn by every card piece, and a bottom
 // each affiliation folds on its own, like the details bar: a head button, its frame of cards, and a close box at the very bottom
@@ -258,17 +260,17 @@ const groupParts = async (about, count, group) => {
     const c = tint(base);
     return text(40, 26, about.label, 25, hue(base), { bold: 1 }) + text(40 + width(about.label, 25) + 16, 26, about.school, 18, base.dim);
   }, c => ({ glow: () => hue(c) }), [0, 4, 1280, 45], c => `<path d="M1 49V35A18 18 0 0 1 19 17H1261A18 18 0 0 1 1279 35V49Z" fill="${c.card}"/><path d="M28 17H19A18 18 0 0 0 1 35V49M1279 49V35A18 18 0 0 0 1261 17H${n1(40 + width(about.label, 25) + 16 + width(about.school, 18) + 12)}" fill="none" stroke="${hue(c)}" stroke-width="2"/>`); // the name sits in a gap of the top line
-  // "open" and the chevron sit in their own strip under the head, HINT pixels tall at every width
+  // "open" and the chevron sit in their own strip under the head, scaling with the page like the other cards
   folds.push({ key, hue, tint });
-  const hintPic = foldPic(`${key}-open`, `${about.label} 펼치기`, HINT), closePic = foldPic(`${key}-close`, `${about.label} 프로젝트 접기`, CLOSE);
+  const hintPic = foldPic(`${key}-open`, `${about.label} 펼치기`), closePic = foldPic(`${key}-close`, `${about.label} 프로젝트 접기`);
   // Two <details> of one name, so exactly one is open. The inner one holds the closed card (head and "open") and starts open;
   // it sits in the outer summary, so a click opens the group, which closes the inner one and takes "open" away with it.
   // "close" is a link into the closed card: following it reopens that card, which closes the group, and scrolls there.
   // "open" is also a link, to the top of the group: it opens the group and changes the address, so that the next "close"
   // has somewhere new to go (following the same address twice leaves the card under GitHub's top bar).
-  // The nested <sub>/<sup> shrink the summaries' triangles to nothing, and the outermost ones set the gaps between the
-  // cards: a <sub> moves a group down a little, a <sup> up.
-  const [open, shut] = nest(SHIFT[key] ?? SHIFT.ssafy);
+  // The nested <samp> shrink the summaries' triangles to nothing, and the outermost <sub>/<sup> set the gaps between
+  // the cards: a <sub> moves a group down a little, a <sup> up.
+  const [open, shut] = nest([...(SHIFT[key] ?? SHIFT.ssafy), ...SHRINK]);
   const to = `<a href="#user-content-${key}-card">`;
   return {
     head: `<div align="center">${open}<details name="${key}"><summary>\n<details name="${key}" open><summary></summary><a id="${key}-card"></a>${pic(headPic, "100%", "top")}<br><a href="#user-content-${key}-list">${pic(hintPic, "100%", "top")}</a></details>\n</summary>\n<a id="${key}-list"></a>${to}${pic(headPic, "100%", "top")}</a>`,
@@ -329,18 +331,18 @@ for (const d of cfg.details) {
   details.push(...html);
 }
 await close();
-// drawn around x = 0 and placed at half the width; the close chevron is the open one upside down, so both nudge by the same amount
-const chevron = c => `<path class="t" d="M-5.3 17L0 22L5.3 17" fill="none" stroke="${c.accent}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
-const word = (c, y, s) => text(0, y, s, 10.2, c.accent, { bold: 1, mid: 1 });
+// the close chevron is the open one upside down, so both nudge by the same amount; "open" is as big as on the project cards
+const chevron = c => `<path class="t" d="M632 25.7L640 33.3L648 25.7" fill="none" stroke="${c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const word = (c, y, s) => text(640, y, s, 15.5, c.accent, { bold: 1, mid: 1 });
 // rounded like the head: the top runs off the picture
-const box = (c, hue, h) => `<rect x="0.078125%" y="-60" width="99.84375%" height="${h + 60 - .7}" rx="1.40625%" fill="${c.card}" stroke="${hue}" stroke-width="0.221%"/>`;
-await save("group-fold-hint", 1280, HINT, "펼치기 / 접기", base =>
-  `<style>g[id]{visibility:hidden}g[id]:target{visibility:visible}.t{animation:t 1.6s ease-in-out infinite}@keyframes t{0%,60%,100%{transform:none}30%{transform:translateY(.46875vw)}}</style>` +
+const box = (c, hue) => `<rect x="1" y="-60" width="1278" height="${HINT + 59}" rx="18" fill="${c.card}" stroke="${hue}" stroke-width="2"/>`;
+await save("group-toggle", 1280, HINT, "펼치기 / 접기", base =>
+  `<style>g[id]{visibility:hidden}g[id]:target{visibility:visible}.t{animation:t 1.6s ease-in-out infinite}@keyframes t{0%,60%,100%{transform:none}30%{transform:translateY(6px)}}</style>` +
   folds.map(({ key, hue, tint }) => { const c = tint(base);
-    return `<g id="${key}-open">${box(c, hue(base), HINT)}<svg x="50%" overflow="visible">${word(c, 9, "open")}${chevron(c)}</svg></g>` +
-      `<g id="${key}-close">${box(c, hue(base), CLOSE)}<svg x="50%" overflow="visible"><g transform="translate(0 36) scale(1 -1)">${chevron(c)}</g>${word(c, 33, "close")}</svg></g>`; }).join(""),
-  // each keeps its own colour; centred on x = 0, so the light arrives in step with the head
-  () => ({ glow: () => undefined, delay: (x, y) => (640 + x + y * 1.2) / (1280 + HINT * 1.2) * 2.4 }), undefined, () => "");
+    return `<g id="${key}-open">${box(c, hue(base))}${word(c, 13.6, "open")}${chevron(c)}</g>` +
+      `<g id="${key}-close">${box(c, hue(base))}<g transform="translate(0 49.9) scale(1 -1)">${chevron(c)}</g>${word(c, 45.4, "close")}</g>`; }).join(""),
+  // each keeps its own colour
+  () => ({ glow: () => undefined }), [0, 0, 1280, HINT], () => "");
 // 8 records
 const R = cfg.records;
 const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
@@ -355,7 +357,7 @@ const footer = await save("footer", 1280, 132, "git push origin main: Everything
 // ---------- README ----------
 // GitHub always draws a triangle on <summary>. sub/sup make it tiny and slide the card over it, so only the card shows.
 const pairs = []; for (let i = 0; i < projects.length; i += 2) pairs.push(projects.slice(i, i + 2).map(p => link(p, p.link, "50%", "top")).join(""));
-const lift = nest(times(4, "sup"));
+const lift = nest(times(2, "sup"));
 writeFileSync(at("../README.md"), `<!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
 <div align="center">
 ${[header, about, stack].map(c => pic(c, "100%")).join("\n")}
