@@ -220,7 +220,7 @@ const era = period => {
 const M = 28, OW = 1280 + M * 2;
 const PY = 50, PH = 218, PS = PH + GAP, pRows = Math.ceil(cfg.projects.length / 2), PB = PY + pRows * PS - GAP + 28;
 // the frame's title and, smaller after it, what it holds: the same pair as a group head, sized for the frame's scale
-const pTag = "Projects", pSub = "대표 프로젝트 요약", tx = 40 * OW / 1280 - M, pSubX = tx + width(pTag, 26) + 16.7;
+const pTag = "Projects", pSub = "대표 프로젝트", tx = 40 * OW / 1280 - M, pSubX = tx + width(pTag, 26) + 16.7;
 const projects = [];
 const boxAt = (X, Y) => `<rect x="${X + 1}" y="${Y + 1}" width="633" height="216" rx="18" fill="__CARD__" stroke="__LINE__" stroke-width="2"/>`;
 const sixFrame = (c, boxes) => `<path d="M${n1(tx - 12)} 18H-9A18 18 0 0 0 -27 36V${PB - 18}A18 18 0 0 0 -9 ${PB}H1289A18 18 0 0 0 1307 ${PB - 18}V36A18 18 0 0 0 1289 18H${n1(pSubX + width(pSub, 18.8) + 12)}" fill="none" stroke="${c.accent}" stroke-width="2"/>` + boxes.replaceAll("__CARD__", c.card).replaceAll("__LINE__", c.border);
