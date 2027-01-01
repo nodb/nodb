@@ -98,11 +98,7 @@ for (const ch of cfg.name) { const g = (GLYPH[ch] ?? (() => { throw new Error(`A
 cols = Math.max(cols, MIN);
 const xs = [...lit].map(k => +k.split(",")[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
 const mix = (stops, t) => { const n = stops.length - 1, i = Math.min(n - 1, Math.floor(t * n)), k = t * n - i, a = stops[i], b = stops[i + 1]; return "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join(""); }; // name gradient
-let run = [], best = [], cur = 0;
-for (const d of gh.days) { run = d[2] ? [...run, d[0]] : []; if (run.length > best.length) best = run; }
-for (const d of gh.days.slice(0, gh.days.at(-1)[2] ? undefined : -1).reverse()) { if (!d[2]) break; cur++; }
-const active = gh.days.filter(d => d[2]).length;
-const total = gh.days.reduce((a, d) => a + d[2], 0), dot = s => s.slice(5).replace("-", "."), num = v => v.toLocaleString("en-US");
+const num = v => v.toLocaleString("en-US");
 const rand = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(77);
 const jit = Array.from({ length: cols * 9 }, () => rand());
 const noise = Array.from({ length: cols * 9 }, () => rand() < .5 ? 1 + Math.floor(rand() * 3.4) : 0);
@@ -177,11 +173,12 @@ const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(b => `
 <g mask="url(#s)"><rect class="u" x="20" y="${n1(top)}" width="110" height="${n1(RISE + FALL)}" fill="url(#u)"/></g>`;
   return `<style>.u{animation:u ${REST}s linear ${n1(LOOP * OUT)}s infinite both}@keyframes u{0%{transform:none}${n1(travel / SPEED / REST * 100)}%,100%{transform:translateY(${n1(travel)}px)}}</style>` + head(c, "about", "git log --graph --all") + lines + o + light;
 }, c => ({ glow: (x, y) => y < 60 ? c.accent : c.branches[log[Math.min(log.length - 1, Math.max(0, Math.round((y - 107) / 46)))].g % c.branches.length] }));
-// 3 stack
-const rows = Math.ceil(cfg.stack.length / 8);
-const stack = await save("stack", 1280, 78 + rows * 146 + 16, "Stack: " + cfg.stack.map(s => s[0]).join(", "), c => head(c, "stack", `ls ~/stack | wc -l  ${cfg.stack.length}`) +
-  cfg.stack.map(([label, key], i) => { const x = 40 + (i % 8) * 151.2, y = 76 + Math.floor(i / 8) * 146;
-    return pop(.15 + i * .11, `<rect x="${n1(x)}" y="${y}" width="141" height="134" rx="14" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon(key, n1(x + 47.5), y + 26, 46, c) + text(x + 70.5, y + 108, label, 16.5, c.text, { bold: 1, mid: 1 })); }).join(""));
+// 3 stack: one labelled block per group, 8 tiles to a row
+let stackH = 76;
+const groups = cfg.stack.map(({ label, items }) => { const y = stackH; stackH += 26 + Math.ceil(items.length / 8) * 146 + 14; return { label, items, y }; });
+const stack = await save("stack", 1280, stackH + 4, "Stack. " + groups.map(g => `${g.label}: ${g.items.map(s => s[0]).join(", ")}`).join(". "), c => head(c, "stack", `ls ~/stack | wc -l  ${groups.reduce((a, g) => a + g.items.length, 0)}`) +
+  groups.map(g => text(40, g.y + 16, g.label, 18, c.accent, { bold: 1 }) + g.items.map(([label, key], i) => { const x = 40 + (i % 8) * 151.2, y = g.y + 30 + Math.floor(i / 8) * 146;
+    return `<rect x="${n1(x)}" y="${y}" width="141" height="134" rx="14" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon(key, n1(x + 47.5), y + 26, 46, c) + text(x + 70.5, y + 108, label, 16.5, c.text, { bold: 1, mid: 1 }); }).join("")).join(""));
 // 4 stats
 const S = [["commits", gh.commits], ["PRs", gh.prs], ["repos", gh.repos], ["followers", gh.followers], ["issues", gh.issues]];
 const stats = await save("stats", 635, 400, "Public GitHub stats: " + S.map(s => `${num(s[1])} ${s[0]}`).join(", "), c => head(c, "stats", "all time") +
@@ -199,19 +196,7 @@ const languages = await save("languages", 635, 400, "Languages: " + top.map(t =>
     top.map(([k, v], i) => pop(.3 + i * .25, sq(362, 86 + i * 34, 15, col(k), 3) + text(388, 100 + i * 34, k, 18, c.text) + text(595, 100 + i * 34, v + "%", 18, c.dim, { end: 1 }))).join("") +
     (cfg.hideLanguages.length ? text(362, 372, "* 노트북 파일 제외", 14, c.dim) : "");
 }, undefined, [-5, 0, 640, 410]);
-// 6 streak
-const off = new Date(gh.days[0][0] + "T00:00Z").getUTCDay();
-const streak = await save("streak", 1280, 292, `${total} contributions in the last year, longest streak ${best.length} days, ${cur ? `current streak ${cur} days` : `${active} active days`}`, c => {
-  const P = 17.6, wk = {}; let prev = "", o = head(c, "streak", "last 12 months"), base = "";
-  gh.days.forEach(([d, l], i) => { const w = Math.floor((i + off) / 7), y = (i + off) % 7, x = 40 + w * P, Y = 100 + y * P;
-    base += sq(x, Y, 14.4, c.squares[0], 3); if (l) (wk[w] ??= []).push(sq(x, Y, 14.4, c.squares[l], 3));
-    if (y === 0 && d.slice(5, 7) !== prev) { if (+d.slice(8) <= 7) o += text(x, 88, new Date(d + "T00:00Z").toLocaleString("en", { month: "short", timeZone: "UTC" }), 14, c.dim); prev = d.slice(5, 7); } });
-  o += base + Object.entries(wk).map(([w, v]) => pop(.1 + w * .03, v.join(""))).join("");
-  o += text(40, 262, `updated ${gh.fetched.replaceAll("-", ".")}`, 14, c.dim);
-  return o + [[num(total), "contributions"], [`${best.length} days`, best.length ? `longest ${dot(best[0])} – ${dot(best.at(-1))}` : "longest"], cur ? [`${cur} days`, "current streak"] : [`${active} days`, "active days"]]
-    .map(([v, k], i) => pop(.5 + i * .3, sq(1010, 62 + i * 68, 5, c.accent, 2, "").replace(/height="5"/, 'height="46"') + text(1030, 85 + i * 68, v, 27, c.text, { bold: 1 }) + text(1030, 107 + i * 68, k, 15.5, c.dim))).join("");
-});
-// 7 projects, colored like the branch of the about card that each one started on
+// 6 projects, colored like the branch of the about card that each one started on
 const era = period => {
   const g = Math.max(0, cfg.about.findIndex(b => b.date <= period.slice(0, 7))), hue = c => c.branches[g % c.branches.length];
   return { g, hue, tint: c => ({ ...c, accent: hue(c), tile: c.branchBand?.[g % c.branches.length] ?? blend(c.tile, hue(c), .26), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) }) };
@@ -343,12 +328,12 @@ await save("group-toggle", 1280, HINT, "펼치기 / 접기", base =>
       `<g id="${key}-close">${box(c, hue(base))}<g transform="translate(0 49.9) scale(1 -1)">${chevron(c)}</g>${word(c, 45.4, "close")}</g>`; }).join(""),
   // each keeps its own colour
   () => ({ glow: () => undefined }), [0, 0, 1280, HINT], () => "");
-// 8 records
+// 7 records
 const R = cfg.records;
 const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
   [["education", 40], ["awards", 478], ["certificates", 930]].map(([k, x], g) => text(x, 92, k, 16, c.accent, { bold: 1 }) + R[k].map(([t, d], i) => pop(.2 + g * .3 + i * .2,
     k === "certificates" ? text(x, 126 + i * 32, t, 18, c.text) + text(1240, 126 + i * 32, d, 15.5, c.dim, { end: 1 }) : text(x, 126 + i * 58, t, 18, c.text) + text(x, 149 + i * 58, d, 15.5, c.dim))).join("")).join(""));
-// 9 links + footer
+// 8 links + footer
 const links = [];
 for (const [label, key, url] of cfg.links) links.push({ url, ...await save(`link-${label.toLowerCase().replace(/\W/g, "")}`, 300, 78, label, c => { const w = 26 + 14 + width(label, 20), x = (300 - w) / 2; return pop(.2, icon(key, n1(x), 26, 26, c) + text(x + 40, 46, label, 20, c.text, { bold: 1 })); }) });
 const footer = await save("footer", 1280, 132, "git push origin main: Everything up-to-date", c => text(40, 50, "$", 20, c.accent, { bold: 1 }) + text(64, 50, "git push origin main", 20, c.text, { bold: 1 }) +
@@ -362,7 +347,7 @@ writeFileSync(at("../README.md"), `<!-- Made by profile/render.mjs. Edit profile
 <div align="center">
 ${[header, about, stack].map(c => pic(c, "100%")).join("\n")}
 ${pic(stats, "50%")}${pic(languages, "50%")}
-${[streak, records].map(c => pic(c, "100%")).join("\n")}
+${pic(records, "100%")}
 ${pairs.join("\n")}
 </div>
 

@@ -21,10 +21,14 @@
     ] }
   ],
   "stack": [
-    ["Java", "openjdk"], ["Spring Boot", "springboot"], ["Security", "springsecurity"], ["JPA", "hibernate"],
-    ["Oracle", "db"], ["MySQL", "mysql"], ["Redis", "redis"], ["Python", "python"],
-    ["FastAPI", "fastapi"], ["TensorFlow", "tensorflow"], ["OpenCV", "opencv"], ["JavaScript", "javascript"],
-    ["TypeScript", "typescript"], ["React", "react"], ["Vue.js", "vuedotjs"], ["Flutter", "flutter"]
+    { "label": "주력", "items": [
+      ["Java", "openjdk"], ["Spring Boot", "springboot"], ["Security", "springsecurity"], ["JPA", "hibernate"],
+      ["Oracle", "db"], ["MySQL", "mysql"], ["Redis", "redis"], ["Python", "python"]
+    ] },
+    { "label": "경험", "items": [
+      ["FastAPI", "fastapi"], ["TensorFlow", "tensorflow"], ["OpenCV", "opencv"], ["JavaScript", "javascript"],
+      ["TypeScript", "typescript"], ["React", "react"], ["Vue.js", "vuedotjs"], ["Flutter", "flutter"]
+    ] }
   ],
   "hideLanguages": ["Jupyter Notebook"],
   "projects": [
@@ -132,7 +136,7 @@
     { "name": "AR Room Simulator",
       "summary": "가구 시뮬레이션을 위한 유니티 기반 증강현실 애플리케이션",
       "kind": "개인 프로젝트",
-      "period": "2023.03 – 2023.05",
+      "period": "2024.03 – 2024.05",
       "tech": ["Unity", "C#", "AR Foundation", "Google ArCore XR"],
       "items": [
         "AR Default Plane을 통해 현실 공간의 특징점을 토대로 공간 인식",
