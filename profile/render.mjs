@@ -364,9 +364,10 @@ const solved = await save("solved", 1280, 148, `solved.ac ${cfg.solved}: ${ac.ti
 }, c => ({ tint: tierHue(cfg.colors.dark), shine: tierSteps(c), glow: () => tierHue(c) }));
 // 7 records
 const R = cfg.records;
-const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
+const recordsH = Math.max(116 + 58 * Math.max(R.education.length, R.awards.length), 124 + 32 * R.certificates.length);
+const records = await save("records", 1280, recordsH, Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
   [["education", 40], ["awards", 478], ["certificates", 930]].map(([k, x], g) => text(x, 92, k, T.body, c.accent, { bold: 1 }) + R[k].map(([t, d], i) => pop(.2 + g * .3 + i * .2,
-    k === "certificates" ? text(x, 126 + i * 32, t, T.body, c.text) + text(1240, 126 + i * 32, d, T.small, c.dim, { end: 1 }) : text(x, 126 + i * 58, t, T.body, c.text) + text(x, 149 + i * 58, d, T.small, c.dim))).join("")).join(""));
+    k === "certificates" ? text(x, 126 + i * 32, t, T.body, c.text) + text(1240, 126 + i * 32, d, T.small, c.dim, { end: 1 }) : text(x, 126 + i * 58, t, T.body, c.text) + text(x, 149 + i * 58, d, T.small, c.dim))).join("")).join(""), undefined, [0, 0, 1280, recordsH]); // the last card: no gap below it
 
 // ---------- README ----------
 // GitHub always draws a triangle on <summary>. sub/sup make it tiny and slide the card over it, so only the card shows.
@@ -383,7 +384,7 @@ ${details.join("\n")}
 <div align="center">
 ${pic(stats, "50%")}${pic(languages, "50%")}
 ${link(solved, `https://solved.ac/profile/${cfg.solved}`, "100%")}
-${pic(records, "100%")}
+${pic(records, "100%", "top")}
 </div>
 `);
 console.log("Cards and README written.");
