@@ -350,7 +350,7 @@ await save("group-toggle", 1280, HINT, "펼치기 / 접기", base =>
       `<g id="${key}-close">${box(c, hue(base))}<g transform="translate(0 49.9) scale(1 -1)">${chevron(c)}</g>${word(c, 45.4, "close")}</g>`; }).join(""),
   // each keeps its own colour
   () => ({ glow: () => undefined }), [0, 0, 1280, HINT], () => "");
-// 6b solved.ac: 60 squares, filled as far as the way to the next tier; squares, tier and their light in the colour of the tier [light, dark]
+// 6b solved.ac: 60 squares, filled as far as the way to the next tier; everything coloured, and the light, in the colour of the tier [light, dark]
 const TIER = { Bronze: ["#A04F00", "#E08A3C"], Silver: ["#435F7A", "#9DB4CC"], Gold: ["#A86A00", "#F5B52E"], Platinum: ["#0ABA88", "#27E2A4"], Diamond: ["#0077B3", "#35C3FF"], Ruby: ["#D6004F", "#FF4F8B"] };
 const tierHue = c => TIER[ac.tier.split(" ")[0]][c === cfg.colors.dark ? 1 : 0];
 // from faint to strong, ending in the colour of the tier; on the light card by way of the bright one, to stay fresh
@@ -358,10 +358,10 @@ const tierSteps = c => { const hue = tierHue(c), bright = tierHue(cfg.colors.dar
 const acLine = `rating ${num(ac.rating)} · solved ${num(ac.solved)} · class ${ac.class}`, acNext = `${ac.progress}% to ${ac.next}`, acOn = Math.round(ac.progress * .6);
 const solved = await save("solved", 1280, 148, `solved.ac ${cfg.solved}: ${ac.tier}, ${acLine}, ${acNext}`, c => {
   const hue = tierHue(c), steps = tierSteps(c);
-  return head(c, "solved.ac", `whoami ${cfg.solved}`) + text(1238, 43, "open ->", T.small, c.accent, { bold: 1, end: 1 }) +
+  return head({ ...c, accent: hue }, "solved.ac", `whoami ${cfg.solved}`) + text(1238, 43, "open ->", T.small, hue, { bold: 1, end: 1 }) +
     Array.from({ length: 60 }, (_, i) => sq(40 + i * 20, 68, 16.5, i < acOn ? steps[Math.floor(i / acOn * 4)] : c.squares[0], 3)).join("") +
     text(40, 119, ac.tier, T.body, hue, { bold: 1 }) + text(40 + width(ac.tier, T.body) + 20, 119, acLine, T.body, c.text) + text(1238, 119, acNext, T.small, c.dim, { end: 1 });
-}, c => ({ tint: tierHue(cfg.colors.dark), shine: tierSteps(c), glow: (x, y) => y > 60 ? tierHue(c) : c.accent }));
+}, c => ({ tint: tierHue(cfg.colors.dark), shine: tierSteps(c), glow: () => tierHue(c) }));
 // 7 records
 const R = cfg.records;
 const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
@@ -374,12 +374,16 @@ const pairs = []; for (let i = 0; i < projects.length; i += 2) pairs.push(projec
 writeFileSync(at("../README.md"), `<!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
 <div align="center">
 ${[header, about, stack].map(c => pic(c, "100%")).join("\n")}
-${pic(stats, "50%")}${pic(languages, "50%")}
-${link(solved, `https://solved.ac/profile/${cfg.solved}`, "100%")}
-${pic(records, "100%")}
 ${pairs.join("\n")}
 </div>
 
 ${details.join("\n")}
+
+<div align="center">${space(18)}</div>
+<div align="center">
+${pic(stats, "50%")}${pic(languages, "50%")}
+${link(solved, `https://solved.ac/profile/${cfg.solved}`, "100%")}
+${pic(records, "100%")}
+</div>
 `);
 console.log("Cards and README written.");
