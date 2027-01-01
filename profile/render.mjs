@@ -356,11 +356,9 @@ const R = cfg.records;
 const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
   [["education", 40], ["awards", 478], ["certificates", 930]].map(([k, x], g) => text(x, 92, k, T.body, c.accent, { bold: 1 }) + R[k].map(([t, d], i) => pop(.2 + g * .3 + i * .2,
     k === "certificates" ? text(x, 126 + i * 32, t, T.body, c.text) + text(1240, 126 + i * 32, d, T.small, c.dim, { end: 1 }) : text(x, 126 + i * 58, t, T.body, c.text) + text(x, 149 + i * 58, d, T.small, c.dim))).join("")).join(""));
-// 8 links + footer
+// 8 links
 const links = [];
 for (const [label, key, url] of cfg.links) links.push({ url, ...await save(`link-${label.toLowerCase().replace(/\W/g, "")}`, 300, 78, label, c => { const w = 26 + 14 + width(label, LT.head), x = (300 - w) / 2; return pop(.2, icon(key, n1(x), 26, 26, c) + text(x + 40, 46, label, LT.head, c.text, { bold: 1 })); }) });
-const footer = await save("footer", 1280, 132, "git push origin main: Everything up-to-date", c => text(40, 50, "$", T.head, c.accent, { bold: 1 }) + text(64, 50, "git push origin main", T.head, c.text, { bold: 1 }) +
-  Array.from({ length: 60 }, (_, i) => sq(40 + i * 20, 72, 16.5, c.squares[0], 3) + pop(.3 + i * .04, sq(40 + i * 20, 72, 16.5, c.squares[1 + Math.floor(i / 60 * 4)], 3))).join("") + pop(2.9, text(1238, 50, "Everything up-to-date", T.body, c.dim, { end: 1 })));
 
 // ---------- README ----------
 // GitHub always draws a triangle on <summary>. sub/sup make it tiny and slide the card over it, so only the card shows.
@@ -379,7 +377,6 @@ ${details.join("\n")}
 <div align="center">${space(24)}</div>
 <p align="center">
 ${links.map(l => lift[0] + link(l, l.url, "23%") + lift[1]).join("\n")}
-${lift[0]}${pic(footer, "100%")}${lift[1]}
 </p>
 `);
 console.log("Cards and README written.");

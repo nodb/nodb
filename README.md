@@ -49,5 +49,4 @@
 <p align="center">
 <sup><sup><a href="https://github.com/nodb?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-github-dark.svg"><img src="./profile/cards/link-github-light.svg" width="23%" alt="GitHub"></picture></a></sup></sup>
 <sup><sup><a href="https://solved.ac/profile/nodb"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-solvedac-dark.svg"><img src="./profile/cards/link-solvedac-light.svg" width="23%" alt="solved.ac"></picture></a></sup></sup>
-<sup><sup><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/footer-dark.svg"><img src="./profile/cards/footer-light.svg" width="100%" alt="git push origin main: Everything up-to-date"></picture></sup></sup>
 </p>
