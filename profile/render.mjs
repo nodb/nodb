@@ -53,6 +53,9 @@ function wrap(s, size, max) {
   for (const w of s.split(" ")) { const t = (lines.at(-1) + " " + w).trim(); width(t, size) > max && lines.at(-1) ? lines.push(w) : lines[lines.length - 1] = t; }
   return lines;
 }
+// a frame's background with a hole for the card on it: the card's content area has no fill, so it shows the page's own colour in either mode
+const roundRect = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+const around = (c, frame, [x, y, w, h]) => `<path d="${frame}${roundRect(x, y, w, h, 18)}" fill="${c.card}" fill-rule="evenodd"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="${c.border}" stroke-width="2"/>`;
 async function save(name, w, h, label, draw, fx, view = [0, 0, w, h + GAP], frame) {
   for (const mode of ["light", "dark"]) {
     const c = cfg.colors[mode], raw = draw(c, mode), body = name === "header" ? raw : wave(raw, c, w, h, fx?.(c));
@@ -207,8 +210,7 @@ const PY = 50, PH = 218, PS = PH + GAP, pRows = Math.ceil(cfg.projects.length / 
 // the frame's title and, smaller after it, what it holds: the same pair as a group head, sized for the frame's scale
 const pTag = "Projects", pSub = "대표 프로젝트", tx = 40 * OW / 1280 - M, pSubX = tx + width(pTag, 26) + 16.7;
 const projects = [];
-const boxAt = (X, Y) => `<rect x="${X + 1}" y="${Y + 1}" width="633" height="216" rx="18" fill="__CARD__" stroke="__LINE__" stroke-width="2"/>`;
-const sixFrame = (c, boxes) => `<path d="M${n1(tx - 12)} 18H-9A18 18 0 0 0 -27 36V${PB - 18}A18 18 0 0 0 -9 ${PB}H1289A18 18 0 0 0 1307 ${PB - 18}V36A18 18 0 0 0 1289 18H${n1(pSubX + width(pSub, 18.8) + 12)}" fill="none" stroke="${c.accent}" stroke-width="2"/>` + boxes.replaceAll("__CARD__", c.card).replaceAll("__LINE__", c.border);
+const sixFrame = (c, X, Y) => around(c, roundRect(-27, 18, 1334, PB - 18, 18), [X + 1, Y + 1, 633, 216]) + `<path d="M${n1(tx - 12)} 18H-9A18 18 0 0 0 -27 36V${PB - 18}A18 18 0 0 0 -9 ${PB}H1289A18 18 0 0 0 1307 ${PB - 18}V36A18 18 0 0 0 1289 18H${n1(pSubX + width(pSub, 18.8) + 12)}" fill="none" stroke="${c.accent}" stroke-width="2"/>`;
 for (const [i, p] of cfg.projects.entries()) {
   const r = i >> 1, X = i % 2 ? 645 : 0, Y = PY + r * PS, L = X + 40, R = X + 595;
   const y0 = r ? Y - GAP / 2 : 6, /* the first row drops the blank above the tag */ y1 = r === pRows - 1 ? PB + GAP : Y + PH + GAP / 2;
@@ -222,7 +224,7 @@ for (const [i, p] of cfg.projects.entries()) {
     const fs = n1(15.5 * OW / 1280); // the frame scales the row down; this keeps "open" the size of the one on the details bar
     return o + (p.link ? text(R, y + 19, "open ->", fs, c.accent, { end: 1, bold: 1 }) : text(R, y + 19, "private", fs, c.dim, { end: 1 }));
   }, c => ({ glow: (x, y) => y < PY ? c.accent : era(p.period).hue(c) }), [i % 2 ? 640 : -M, y0, OW / 2, y1 - y0],
-    c => sixFrame(c, boxAt(X, Y))) });
+    c => sixFrame(c, X, Y)) });
 }
 // 7b fold-out details: one card per project, with the title in a band at the top
 const slug = s => createHash("sha1").update(s).digest("hex").slice(0, 6);
@@ -293,7 +295,7 @@ for (const d of cfg.details) {
   const cuts = [0]; // ...and then cut into rows
   if (d.links.length) { const a = clear(y + 14), b = clear(a + 92); cuts.push(a, b);
     line(40, a + 18, "링크", 16, "accent", { bold: 1 });
-    d.links.forEach(([label], i) => { const X = i ? 214 : 40, W = 156; put(X, X + W, a + 32, a + 78, c => `<rect class="b" x="${X}" y="${a + 32}" width="${W}" height="46" rx="10" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon("github", n1(X + (W - 32 - width(label, 16.5)) / 2), a + 44, 22, c) + text(X + (W - 32 - width(label, 16.5)) / 2 + 32, a + 61, label, 16.5, c.text, { bold: 1 })); });
+    d.links.forEach(([label], i) => { const X = i ? 224 : 40, W = 160; put(X, X + W, a + 32, a + 78, c => `<rect class="b" x="${X}" y="${a + 32}" width="${W}" height="46" rx="10" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon("github", n1(X + (W - 32 - width(label, 16.5)) / 2), a + 44, 22, c) + text(X + (W - 32 - width(label, 16.5)) / 2 + 32, a + 61, label, 16.5, c.text, { bold: 1 })); });
     y = b - 14; }
   const text_ = Math.max(y, ry); let H = Math.round(text_ + 36);
   put(417, 419, TOP + 28, text_, c => `<path d="M418 ${TOP + 28}V${n1(text_)}" stroke="${c.border}" stroke-width="2"/>`);
@@ -304,11 +306,13 @@ for (const d of cfg.details) {
   const full = `${d.name}: ${d.summary}. 기간: ${d.period}. ${facts.map(f => `${f[0]}: ${f[1].join(" ")}`).join(". ")}. 기술: ${d.tech.join(", ")}. 상세: ${d.items.join(". ")}`;
   const { hue, tint } = era(d.period);
   const piece = (tag, label, x, w, y0, y1) => save(`detail-${id}${tag}`, 1280, H, label, c => parts.filter(p => p.x1 > x && p.x0 < x + w && p.y1 > y0 && p.y0 < y1).map(p => p.draw(tint(c))).join(""), c => ({ glow: () => hue(c) }), [x, y0, w, y1 - y0 + (y1 === H ? GAP * 2 : 0)],
-    c => `<rect x="-27" y="-50" width="1334" height="${H + 100}" fill="${c.card}" stroke="${hue(c)}" stroke-width="2"/><rect x="1" y="1" width="1278" height="${H - 2}" rx="18" fill="${c.card}" stroke="${c.border}" stroke-width="2"/>`);
+    c => around(c, `M-27 -50H1307V${H + 50}H-27Z`, [1, 1, 1278, H - 2]) + `<rect x="-27" y="-50" width="1334" height="${H + 100}" fill="none" stroke="${hue(c)}" stroke-width="2"/>`);
   const html = [];
   if (d.links.length) {
     html.push(pic(await piece("-a", full, -M, OW, 0, cuts[1]), "100%", "top"));
-    const widths = d.links.length > 1 ? [17, 16] : [33]; let px = 0, row = ""; // percent of the card; the link pieces are the clickable ones
+    // Percent of the card; the link pieces are the clickable ones. Only sixteenths: browsers round each width down to 1/64 px,
+    // and with other shares the row ends a hair short, which at some sizes moves its right line in by a whole pixel.
+    const widths = d.links.length > 1 ? [18.75, 12.5] : [31.25]; let px = 0, row = "";
     for (const [i, [label, url]] of d.links.entries()) { row += link(await piece(`-l${i + 1}`, `${d.name} ${label}`, px * OW / 100 - M, widths[i] * OW / 100, cuts[1], cuts[2]), url, `${widths[i]}%`, "top"); px += widths[i]; }
     row += pic(await piece("-r", "", px * OW / 100 - M, (100 - px) * OW / 100, cuts[1], cuts[2]), `${100 - px}%`, "top");
     html.push(row, pic(await piece("-z", `${d.name} 화면`, -M, OW, cuts[2], H), "100%", "top"));
