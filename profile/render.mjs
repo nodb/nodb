@@ -32,7 +32,7 @@ function wave(body, c, w, h, { delay = (x, y) => (x + y * 1.2) / (w + h * 1.2) *
   const dark = c === cfg.colors.dark, light = dark ? "#ffffff" : "#000000";
   const at = t => `animation-delay:${(LOOP * OUT + t).toFixed(2)}s`; // together with the photo and the name leaving
   return body.replace(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"([^>]*?) fill="(#\w{6})"/g, (m, x, y, rw, rh, rest, f) => {
-    const tile = +rw === 141, empty = f === c.squares[0]; if (!tile && (+rw > 30 || +rh > 30)) return m;
+    const tile = +rw === 141 && +rh === 134, /* a stack tile; a tag can be as wide, never as high */ empty = f === c.squares[0]; if (!tile && (+rw > 30 || +rh > 30)) return m;
     const to = tile ? blend(f, c.accent, .3) : empty ? blend(f, c.accent, .28) : dark && c.squares.includes(f) ? blend(f, blend(c.squares[4], "#ffffff", .45), .85) : dark ? blend(f, "#ffffff", .62) : blend(f, "#ffffff", .5);
     return `${m} class="g" style="--b:${f};--g:${to};${at(delay(+x, +y))}"`;
   }).replace(/<text x="([\d.]+)" y="([\d.]+)" font-size="([\d.]+)" fill="(#\w{6})"([^>]*)>([^<]*)<\/text>/g, (m, x, y, size, f, attr, str) => {
@@ -86,7 +86,7 @@ const icon = (key, x, y, size, c) => {
   return `<path transform="translate(${x} ${y}) scale(${s})" fill="${fill}" d="${i.path}"/>`;
 };
 
-const pic = ({ name, label, frag }, w, align) => `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${name}-dark.svg${frag ? `#${frag}` : ""}"><img src="./profile/cards/${name}-light.svg${frag ? `#${frag}` : ""}" width="${w}"${align ? ` align="${align}"` : ""} alt="${esc(label)}"></picture>`;
+const pic = ({ name, label, frag }, w, align, more = "") => `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${name}-dark.svg${frag ? `#${frag}` : ""}"><img src="./profile/cards/${name}-light.svg${frag ? `#${frag}` : ""}" width="${w}"${align ? ` align="${align}"` : ""}${more} alt="${esc(label)}"></picture>`;
 const link = (p, url, w, align) => url ? `<a href="${url}">${pic(p, w, align)}</a>` : pic(p, w, align);
 
 // ---------- data ----------
@@ -213,7 +213,7 @@ const projects = [];
 const sixFrame = (c, X, Y) => around(c, roundRect(-27, 18, 1334, PB - 18, 18), [X + 1, Y + 1, 633, 216]) + `<path d="M${n1(tx - 12)} 18H-9A18 18 0 0 0 -27 36V${PB - 18}A18 18 0 0 0 -9 ${PB}H1289A18 18 0 0 0 1307 ${PB - 18}V36A18 18 0 0 0 1289 18H${n1(pSubX + width(pSub, 18.8) + 12)}" fill="none" stroke="${c.accent}" stroke-width="2"/>`;
 for (const [i, p] of cfg.projects.entries()) {
   const r = i >> 1, X = i % 2 ? 645 : 0, Y = PY + r * PS, L = X + 40, R = X + 595;
-  const y0 = r ? Y - GAP / 2 : 6, /* the first row drops the blank above the tag */ y1 = r === pRows - 1 ? PB + GAP : Y + PH + GAP / 2;
+  const y0 = r ? Y - GAP / 2 : 6, /* the first row drops the blank above the tag */ y1 = r === pRows - 1 ? PB + 1 : /* the gap to the next frame comes from the README */ Y + PH + GAP / 2;
   const label = `${i ? "" : `${pTag}, ${pSub}. `}${p.name} (${p.period}): ${p.text}. ${[p.language, ...p.tags].join(", ")}`;
   projects.push({ ...p, ...await save(`project-${i + 1}`, 1280, PB, label, base => {
     const c = era(p.period).tint(base);
@@ -235,8 +235,12 @@ const folds = [], foldPic = (key, label) => ({ name: "group-toggle", label, frag
 // opening and closing tags for a chain of nested tags, outermost first
 const nest = tags => [tags.map(t => `<${t}>`).join(""), [...tags].reverse().map(t => `</${t}>`).join("")];
 const times = (n, ...tags) => Array.from({ length: n }, () => tags).flat();
-// GitHub keeps at most two <sub> and two <sup> inside one another, so they only set positions; <samp> nests freely
-const SHIFT = { ssafy: ["sub", "sub"], seoultech: ["sup", "sub", "sup", "sub"] };
+// GitHub gives every <details> a margin of 16 px that no README can remove. A folded inner one leaves it under the card when the
+// group is closed and above the cards when it is open, so the gaps used to jump. Two things even that out:
+// - the closed card starts with a transparent picture of the same height, so both states begin 16 px down
+// - the pictures at the end of each state float (align="left"): what follows starts right below them, and the margins disappear behind
+for (const mode of ["light", "dark"]) writeFileSync(at(`./cards/space-${mode}.svg`), '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"/>\n');
+const space = h => pic({ name: "space", label: "" }, "100%", "left", ` height="${h}"`);
 const SHRINK = times(20, "samp");
 
 // the cards of one affiliation sit inside one big card: a head, side edges drawn by every card piece, and a bottom
@@ -255,13 +259,13 @@ const groupParts = async (about, count, group) => {
   // "close" is a link into the closed card: following it reopens that card, which closes the group, and scrolls there.
   // The closed head and "open" are both links to the top of the group: a click opens the group and changes the address, so that the next "close"
   // has somewhere new to go (following the same address twice leaves the card under GitHub's top bar).
-  // The nested <samp> shrink the summaries' triangles to nothing, and the outermost <sub>/<sup> set the gaps between
-  // the cards: a <sub> moves a group down a little, a <sup> up.
-  const [open, shut] = nest([...(SHIFT[key] ?? SHIFT.ssafy), ...SHRINK]);
+  // The nested <samp> shrink the summaries' triangles to nothing.
+  // The closed head carries the id itself: it floats, so an anchor in front of it would stay behind, higher up.
+  const [open, shut] = nest(SHRINK);
   const to = `<a href="#user-content-${key}-card">`, from = `<a href="#user-content-${key}-list">`;
   return {
-    head: `<div align="center">${open}<details name="${key}"><summary>\n<details name="${key}" open><summary></summary><a id="${key}-card"></a>${from}${pic(headPic, "100%", "top")}</a><br>${from}${pic(hintPic, "100%", "top")}</a></details>\n</summary>\n<a id="${key}-list"></a>${to}${pic(headPic, "100%", "top")}</a>`,
-    tail: `${to}${pic(closePic, "100%", "top")}</a></details>${shut}</div>`,
+    head: `<div align="center">${open}<details name="${key}"><summary>\n<details name="${key}" open><summary></summary>${from}${space(16)}</a>${from}${pic(headPic, "100%", "left", ` id="${key}-card"`)}</a>${from}${pic(hintPic, "100%", "left")}</a></details>\n</summary>\n<a id="${key}-list"></a>${to}${pic(headPic, "100%", "top")}</a>`,
+    tail: `${to}${pic(closePic, "100%", "left")}</a></details>${shut}</div>`,
   };
 };
 const details = [];
@@ -357,6 +361,7 @@ ${pairs.join("\n")}
 
 ${details.join("\n")}
 
+<div align="center">${space(24)}</div>
 <p align="center">
 ${links.map(l => lift[0] + link(l, l.url, "23%") + lift[1]).join("\n")}
 ${lift[0]}${pic(footer, "100%")}${lift[1]}
