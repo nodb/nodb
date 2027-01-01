@@ -263,15 +263,18 @@ const groupParts = async (about, count, group) => {
   const hintPic = foldPic(`${key}-open`, `${about.label} 펼치기`), closePic = foldPic(`${key}-close`, `${about.label} 프로젝트 접기`);
   // Two <details> of one name, so exactly one is open. The inner one holds the closed card (head and "open") and starts open;
   // it sits in the outer summary, so a click opens the group, which closes the inner one and takes "open" away with it.
-  // "close" is a link into the closed card: following it reopens that card, which closes the group, and scrolls there.
-  // The closed head and "open" are both links to the top of the group: a click opens the group and changes the address, so that the next "close"
-  // has somewhere new to go (following the same address twice leaves the card under GitHub's top bar).
+  // Every button is a link into the state it shows, which opens that state and closes the other:
+  // - the closed head, "open" and the open head lead to an <rp>. It is never drawn, so there is nowhere to scroll to and the page stays put.
+  //   Their addresses spell "-" as %2D: the browser still finds the <rp>, but GitHub's own script does not and leaves out its 72 px for the top bar
+  // - "close" at the bottom leads to the closed card itself, so the page moves up to it
+  // They must all be links: each click changes the address, so that the next "close" has somewhere new to go (following the same address
+  // twice leaves the card under GitHub's top bar).
   // The nested <samp> shrink the summaries' triangles to nothing.
   // The closed head carries the id itself: it floats, so an anchor in front of it would stay behind, higher up.
   const [open, shut] = nest(SHRINK);
-  const to = `<a href="#user-content-${key}-card">`, from = `<a href="#user-content-${key}-list">`;
+  const to = `<a href="#user-content-${key}-card">`, from = `<a href="#user-content-${key}%2Dlist">`, fold = `<a href="#user-content-${key}%2Dfold">`;
   return {
-    head: `<div align="center">${open}<details name="${key}"><summary>\n<details name="${key}" open><summary></summary>${from}${space(16)}</a>${from}${pic(headPic, "100%", "left", ` id="${key}-card"`)}</a>${from}${pic(hintPic, "100%", "left")}</a></details>\n</summary>\n<a id="${key}-list"></a>${to}${pic(headPic, "100%", "top")}</a>`,
+    head: `<div align="center">${open}<details name="${key}"><summary>\n<details name="${key}" open><summary></summary><rp id="${key}-fold"></rp>${from}${space(16)}</a>${from}${pic(headPic, "100%", "left", ` id="${key}-card"`)}</a>${from}${pic(hintPic, "100%", "left")}</a></details>\n</summary>\n<rp id="${key}-list"></rp>${fold}${pic(headPic, "100%", "top")}</a>`,
     tail: `${to}${pic(closePic, "100%", "left")}</a></details>${shut}</div>`,
   };
 };
