@@ -20,6 +20,13 @@ const LOOP = 10; // seconds: build, hold, clear
 const LANG = { Java: ["#F2590D", "#FF7A1A"], JavaScript: ["#F5AE00", "#FFD23F"], Python: ["#1F74FF", "#3D8BFF"], CSS: ["#F0357A", "#FF5C93"], PLpgSQL: ["#00A3B8", "#12C2D9"], "C++": ["#7C3AED", "#8F5CFF"], C: ["#12A84A", "#2BD46A"],
   Dart: ["#00A38A", "#1FD6B5"], CMake: ["#E5322D", "#FF5A52"], HTML: ["#E5322D", "#FF5A52"], TypeScript: ["#1F74FF", "#3D8BFF"], Kotlin: ["#B032E0", "#CF6BFF"], "C#": ["#5E9E00", "#9BE03A"], Jinja: ["#B032E0", "#CF6BFF"], Other: ["#AEBBD0", "#56657F"] };
 
+// The six text sizes, in units of a full-width card (1280 units). Every text uses one of them.
+const T = { title: 25, number: 22, head: 21, body: 19.5, small: 17, tag: 15 };
+// Cards drawn at another scale enlarge them, so that a role looks the same size on the page everywhere
+const scaled = k => Object.fromEntries(Object.entries(T).map(([role, size]) => [role, +(size * k).toFixed(2)]));
+const M = 28, OW = 1280 + M * 2; // the framed project cards: 1336 units across the same width
+const F = scaled(OW / 1280), LT = scaled(300 / (1280 * .23)); // ...and the link buttons: 300 units across 23 %
+
 // ---------- drawing helpers ----------
 const text = (x, y, s, size, fill, { bold, end, mid } = {}) =>
   `<text x="${n1(x)}" y="${n1(y)}" font-size="${size}" fill="${fill}"${bold ? ' font-weight="800"' : ""}${end ? ' text-anchor="end"' : mid ? ' text-anchor="middle"' : ""}>${esc(s)}</text>`;
@@ -49,7 +56,7 @@ function wave(body, c, w, h, { delay = (x, y) => (x + y * 1.2) / (w + h * 1.2) *
     const g = glow(+x, +y) ?? f; return `${m} style="--b:${f};--g:${f === g ? blend(g, light, .6) : g};animation:t 1.6s ease-in-out infinite,gs ${REST}s ease-in-out ${(LOOP * OUT + delay(+x, +y)).toFixed(2)}s infinite both"`;
   });
 }
-const head = (c, title, cmd, x = 40) => sq(x, 30, 13, c.accent, 2) + text(x + 23, 43, title, 20, c.text, { bold: 1 }) + text(x + 23 + width(title, 20) + 14, 43, cmd, 16, c.dim);
+const head = (c, title, cmd, x = 40) => sq(x, 30, 13, c.accent, 2) + text(x + 23, 43, title, T.head, c.text, { bold: 1 }) + text(x + 23 + width(title, T.head) + 14, 43, cmd, T.small, c.dim);
 function wrap(s, size, max) {
   const lines = [""];
   for (const w of s.split(" ")) { const t = (lines.at(-1) + " " + w).trim(); width(t, size) > max && lines.at(-1) ? lines.push(w) : lines[lines.length - 1] = t; }
@@ -148,7 +155,7 @@ const header = await save("header", 1280, 420, `${cfg.name}. ${cfg.role}. ${cfg.
       if (lit.has(`${x},${y}`)) w += sq(X + x * G, 31 + y * G, B, mix(c.name, (x - x0) / (x1 - x0)), undefined, ` class="w" style="animation-delay:${at(x, y).toFixed(2)}s"`); }
     word += w; }
   const ty = 31 + 9 * G + 47;
-  return HEADER_CSS + empty + out + base + nz + word + pop(.2, text(X, ty, cfg.role, 24, c.text, { bold: 1 }), "o") + pop(.4, sq(X, ty + 23, 10, c.accent, 2) + text(X + 20, ty + 33, cfg.location, 17, c.dim), "o");
+  return HEADER_CSS + empty + out + base + nz + word + pop(.2, text(X, ty, cfg.role, T.title, c.text, { bold: 1 }), "o") + pop(.4, sq(X, ty + 23, 10, c.accent, 2) + text(X + 20, ty + 33, cfg.location, T.small, c.dim), "o");
 });
 // 2 about: like git log --graph. Newest on top; each branch grows upwards from its commit on the main line
 const log = cfg.about.flatMap((b, g) => [...b.items.map(([t, d], n) => ({ g, t, d, n })), { g, t: b.title, d: b.date, main: b.label }]);
@@ -167,10 +174,10 @@ const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(b => `
     const first = i - 1, last = i - cfg.about[g].items.length;
     if (last <= first) lines += solid(`M${MX} ${Y(i)}C${MX} ${Y(i) - 30} ${BX} ${Y(first) + 34} ${BX} ${Y(first)}V${Y(last)}`, col(g)); });
   log.forEach(({ g, t, d, n, main }, i) => {
-    const y = Y(i) + 7, hash = createHash("sha1").update(t).digest("hex").slice(0, 7); let x = 134, l = text(x, y, hash, 18, c.dim); x += width(hash, 18) + 14;
-    if (main) { l += text(x, y, `(${main})`, 18.5, col(g), { bold: 1 }); x += width(`(${main})`, 18.5) + 12; }
+    const y = Y(i) + 7, hash = createHash("sha1").update(t).digest("hex").slice(0, 7); let x = 134, l = text(x, y, hash, T.body, c.dim); x += width(hash, T.body) + 14;
+    if (main) { l += text(x, y, `(${main})`, T.body, col(g), { bold: 1 }); x += width(`(${main})`, T.body) + 12; }
     const node = main ? dot(i, MX, 18, c.accent, "") : dot(i, BX, 14, i ? col(g) : c.card, ` stroke="${col(g)}" stroke-width="3"`);
-    o += pop(0, node + l + text(x, y, t, main ? 20.5 : 19.5, c.text, { bold: main }) + text(1236, y, d, 17, main ? c.text : c.dim, { end: 1 }), "l");
+    o += pop(0, node + l + text(x, y, t, T.body, c.text, { bold: main }) + text(1236, y, d, T.small, main ? c.text : c.dim, { end: 1 }), "l");
   });
   const top = -SPEED * .48 - 80 / 1.2 - FALL, travel = aboutH - top, all = shape.join(""); // band position when the wave sets off
   const light = `<defs><linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity="${mode === "dark" ? .42 : .28}"/><stop offset=".6" stop-color="#fff" stop-opacity="${mode === "dark" ? .95 : .62}"/><stop offset=".8" stop-color="#fff" stop-opacity="${mode === "dark" ? .42 : .28}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -182,14 +189,14 @@ const about = await save("about", 1280, aboutH, "About: " + cfg.about.map(b => `
 let stackH = 76;
 const groups = cfg.stack.map(({ label, items }) => { const y = stackH; stackH += 26 + Math.ceil(items.length / 8) * 146 + 14; return { label, items, y }; });
 const stack = await save("stack", 1280, stackH + 4, "Stack. " + groups.map(g => `${g.label}: ${g.items.map(s => s[0]).join(", ")}`).join(". "), c => head(c, "stack", `ls ~/stack | wc -l  ${groups.reduce((a, g) => a + g.items.length, 0)}`) +
-  groups.map(g => text(40, g.y + 16, g.label, 18, c.accent, { bold: 1 }) + g.items.map(([label, key], i) => { const x = 40 + (i % 8) * 151.2, y = g.y + 30 + Math.floor(i / 8) * 146;
-    return `<rect x="${n1(x)}" y="${y}" width="141" height="134" rx="14" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon(key, n1(x + 47.5), y + 26, 46, c) + text(x + 70.5, y + 108, label, 16.5, c.text, { bold: 1, mid: 1 }); }).join("")).join(""));
+  groups.map(g => text(40, g.y + 16, g.label, T.body, c.accent, { bold: 1 }) + g.items.map(([label, key], i) => { const x = 40 + (i % 8) * 151.2, y = g.y + 30 + Math.floor(i / 8) * 146;
+    return `<rect x="${n1(x)}" y="${y}" width="141" height="134" rx="14" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon(key, n1(x + 47.5), y + 26, 46, c) + text(x + 70.5, y + 108, label, T.small, c.text, { bold: 1, mid: 1 }); }).join("")).join(""));
 // 4 stats
 const S = [["commits", gh.commits], ["PRs", gh.prs], ["repos", gh.repos], ["followers", gh.followers], ["issues", gh.issues]];
 const stats = await save("stats", 635, 400, "Public GitHub stats: " + S.map(s => `${num(s[1])} ${s[0]}`).join(", "), c => head(c, "stats", "all time") +
   S.map(([k, v], i) => { const x = 52 + i * 112, n = Math.max(v ? 1 : 0, Math.round(Math.log10(v + 1) * 3)); let o = "";
     for (let b = 0; b < n; b++) o += pop(.2 + i * .15 + b * .1, [0, 1, 2].map(q => sq(x + q * 30, 326 - b * 23, 27, c.squares[Math.min(4, 1 + Math.ceil((b + 1) / n * 3))], 4).replace('height="27"', 'height="20"')).join(""), "d");
-    return o + pop(.6 + i * .15 + n * .1, text(x + 43.5, 326 - n * 23 + 9, num(v), 22, c.text, { bold: 1, mid: 1 })) + text(x + 43.5, 374, k, 16, c.dim, { mid: 1 }); }).join(""), undefined, [0, 0, 640, 410]);
+    return o + pop(.6 + i * .15 + n * .1, text(x + 43.5, 326 - n * 23 + 9, num(v), T.number, c.text, { bold: 1, mid: 1 })) + text(x + 43.5, 374, k, T.small, c.dim, { mid: 1 }); }).join(""), undefined, [0, 0, 640, 410]);
 // 5 languages (largest remainder -> exactly 100 squares)
 const ls = Object.entries(gh.languages).filter(l => !cfg.hideLanguages.includes(l[0])).sort((a, b) => b[1] - a[1]), sum = ls.reduce((a, l) => a + l[1], 0);
 let top = ls.slice(0, 7).map(([k, v]) => [k, v / sum * 100]); if (ls.length > 7) top.push(["Other", ls.slice(7).reduce((a, l) => a + l[1], 0) / sum * 100]);
@@ -198,8 +205,8 @@ const extra = new Set([...top].sort((a, b) => b[1] % 1 - a[1] % 1).slice(0, left
 const languages = await save("languages", 635, 400, "Languages: " + top.map(t => `${t[0]} ${t[1]}%`).join(", "), c => {
   const col = k => (LANG[k] ?? LANG.Other)[c === cfg.colors.dark ? 1 : 0], cells = top.flatMap(([k, v]) => Array(v).fill(col(k)));
   return head(c, "languages", "1 square = 1%") + cells.map((f, i) => sq(42 + i % 10 * 29, 80 + Math.floor(i / 10) * 29, 25, c.squares[0], 5) + pop(.1 + i * .025, sq(42 + i % 10 * 29, 80 + Math.floor(i / 10) * 29, 25, f, 5))).join("") +
-    top.map(([k, v], i) => pop(.3 + i * .25, sq(362, 86 + i * 34, 15, col(k), 3) + text(388, 100 + i * 34, k, 18, c.text) + text(595, 100 + i * 34, v + "%", 18, c.dim, { end: 1 }))).join("") +
-    (cfg.hideLanguages.length ? text(362, 372, "* 노트북 파일 제외", 14, c.dim) : "");
+    top.map(([k, v], i) => pop(.3 + i * .25, sq(362, 86 + i * 34, 15, col(k), 3) + text(388, 100 + i * 34, k, T.body, c.text) + text(595, 100 + i * 34, v + "%", T.body, c.dim, { end: 1 }))).join("") +
+    (cfg.hideLanguages.length ? text(362, 372, "* 노트북 파일 제외", T.tag, c.dim) : "");
 }, undefined, [-5, 0, 640, 410]);
 // 6 projects, colored like the branch of the about card that each one started on
 const era = period => {
@@ -207,24 +214,22 @@ const era = period => {
   return { g, hue, tint: c => ({ ...c, accent: hue(c), tile: c.branchBand?.[g % c.branches.length] ?? blend(c.tile, hue(c), .26), squares: c.squares.map((q, i) => i === 3 ? hue(c) : q) }) };
 };
 // the six projects sit in one frame, like the affiliation frames of the details: drawn once and cut into six pieces by viewBox
-const M = 28, OW = 1280 + M * 2;
 const PY = 50, PH = 218, PS = PH + GAP, pRows = Math.ceil(cfg.projects.length / 2), PB = PY + pRows * PS - GAP + 28;
 // the frame's title and, smaller after it, what it holds: the same pair as a group head, sized for the frame's scale
-const pTag = "Projects", pSub = "대표 프로젝트", tx = 40 * OW / 1280 - M, pSubX = tx + width(pTag, 26) + 16.7;
+const pTag = "Projects", pSub = "대표 프로젝트", tx = 40 * OW / 1280 - M, pSubX = tx + width(pTag, F.title) + 16.7;
 const projects = [];
-const sixFrame = (c, X, Y) => around(c, roundRect(-27, 18, 1334, PB - 18, 18), [X + 1, Y + 1, 633, 216]) + `<path d="M${n1(tx - 12)} 18H-9A18 18 0 0 0 -27 36V${PB - 18}A18 18 0 0 0 -9 ${PB}H1289A18 18 0 0 0 1307 ${PB - 18}V36A18 18 0 0 0 1289 18H${n1(pSubX + width(pSub, 18.8) + 12)}" fill="none" stroke="${c.accent}" stroke-width="2"/>`;
+const sixFrame = (c, X, Y) => around(c, roundRect(-27, 18, 1334, PB - 18, 18), [X + 1, Y + 1, 633, 216]) + `<path d="M${n1(tx - 12)} 18H-9A18 18 0 0 0 -27 36V${PB - 18}A18 18 0 0 0 -9 ${PB}H1289A18 18 0 0 0 1307 ${PB - 18}V36A18 18 0 0 0 1289 18H${n1(pSubX + width(pSub, F.body) + 12)}" fill="none" stroke="${c.accent}" stroke-width="2"/>`;
 for (const [i, p] of cfg.projects.entries()) {
   const r = i >> 1, X = i % 2 ? 645 : 0, Y = PY + r * PS, L = X + 40, R = X + 595;
   const y0 = r ? Y - GAP / 2 : 6, /* the first row drops the blank above the tag */ y1 = r === pRows - 1 ? PB + 1 : /* the gap to the next frame comes from the README */ Y + PH + GAP / 2;
   const label = `${i ? "" : `${pTag}, ${pSub}. `}${p.name} (${p.period}): ${p.text}. ${[p.language, ...p.tags].join(", ")}`;
   projects.push({ ...p, ...await save(`project-${i + 1}`, 1280, PB, label, base => {
     const c = era(p.period).tint(base);
-    let o = `<path d="M${X + 2} ${Y + 68}V${Y + 19}A17 17 0 0 1 ${X + 19} ${Y + 2}H${X + 616}A17 17 0 0 1 ${X + 633} ${Y + 19}V${Y + 68}Z" fill="${c.tile}"/><path d="M${X + 2} ${Y + 68}H${X + 633}" stroke="${c.border}" stroke-width="2"/>` + (i ? "" : text(tx, 27, pTag, 26, base.accent, { bold: 1 }) + text(pSubX, 27, pSub, 18.8, base.dim)) + pop(.1, sq(L, Y + 28, 13, c.squares[3], 2) + text(L + 23, Y + 42, p.name, 21, c.text, { bold: 1 })) + text(R, Y + 42, p.period, 16.5, blend(c.dim, c.text, .55), { end: 1 });
-    o += wrap(p.text, 19.5, 555).map((l, k) => pop(.4 + k * .2, text(L, Y + 106 + k * 28, l, 19.5, c.text))).join("");
+    let o = `<path d="M${X + 2} ${Y + 68}V${Y + 19}A17 17 0 0 1 ${X + 19} ${Y + 2}H${X + 616}A17 17 0 0 1 ${X + 633} ${Y + 19}V${Y + 68}Z" fill="${c.tile}"/><path d="M${X + 2} ${Y + 68}H${X + 633}" stroke="${c.border}" stroke-width="2"/>` + (i ? "" : text(tx, 27, pTag, F.title, base.accent, { bold: 1 }) + text(pSubX, 27, pSub, F.body, base.dim)) + pop(.1, sq(L, Y + 28, 13, c.squares[3], 2) + text(L + 23, Y + 42, p.name, F.head, c.text, { bold: 1 })) + text(R, Y + 42, p.period, F.small, blend(c.dim, c.text, .55), { end: 1 });
+    o += wrap(p.text, F.body, 555).map((l, k) => pop(.4 + k * .2, text(L, Y + 105 + k * 30, l, F.body, c.text))).join("");
     let x = L; const y = Y + 170;
-    [p.language, ...p.tags].forEach((t, k) => { const w = width(t, 15) + 24; o += pop(.9 + k * .15, `<rect x="${n1(x)}" y="${y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(x + 12, y + 19, t, 15, c.text)); x += w + 9; });
-    const fs = n1(15.5 * OW / 1280); // the frame scales the row down; this keeps "open" the size of the one on the details bar
-    return o + (p.link ? text(R, y + 19, "open ->", fs, c.accent, { end: 1, bold: 1 }) : text(R, y + 19, "private", fs, c.dim, { end: 1 }));
+    [p.language, ...p.tags].forEach((t, k) => { const w = width(t, F.tag) + 24; o += pop(.9 + k * .15, `<rect x="${n1(x)}" y="${y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(x + 12, y + 19, t, F.tag, c.text)); x += w + 9; });
+    return o + (p.link ? text(R, y + 19, "open ->", F.small, c.accent, { end: 1, bold: 1 }) : text(R, y + 19, "private", F.small, c.dim, { end: 1 }));
   }, c => ({ glow: (x, y) => y < PY ? c.accent : era(p.period).hue(c) }), [i % 2 ? 640 : -M, y0, OW / 2, y1 - y0],
     c => sixFrame(c, X, Y)) });
 }
@@ -251,8 +256,8 @@ const groupParts = async (about, count, group) => {
   const { hue, tint } = group, key = about.label.toLowerCase();
   const headPic = await save(`group-${key}`, 1280, 49, `${about.label} ${about.school}, 프로젝트 ${count}개 펼치기 / 접기`, base => {
     const c = tint(base);
-    return text(40, 26, about.label, 25, hue(base), { bold: 1 }) + text(40 + width(about.label, 25) + 16, 26, about.school, 18, base.dim);
-  }, c => ({ glow: () => hue(c) }), [0, 4, 1280, 45], c => `<path d="M1 49V35A18 18 0 0 1 19 17H1261A18 18 0 0 1 1279 35V49Z" fill="${c.card}"/><path d="M28 17H19A18 18 0 0 0 1 35V49M1279 49V35A18 18 0 0 0 1261 17H${n1(40 + width(about.label, 25) + 16 + width(about.school, 18) + 12)}" fill="none" stroke="${hue(c)}" stroke-width="2"/>`); // the name sits in a gap of the top line
+    return text(40, 26, about.label, T.title, hue(base), { bold: 1 }) + text(40 + width(about.label, T.title) + 16, 26, about.school, T.body, base.dim);
+  }, c => ({ glow: () => hue(c) }), [0, 4, 1280, 45], c => `<path d="M1 49V35A18 18 0 0 1 19 17H1261A18 18 0 0 1 1279 35V49Z" fill="${c.card}"/><path d="M28 17H19A18 18 0 0 0 1 35V49M1279 49V35A18 18 0 0 0 1261 17H${n1(40 + width(about.label, T.title) + 16 + width(about.school, T.body) + 12)}" fill="none" stroke="${hue(c)}" stroke-width="2"/>`); // the name sits in a gap of the top line
   // "open" and the chevron sit in their own strip under the head, scaling with the page like the other cards
   folds.push({ key, hue, tint });
   const hintPic = foldPic(`${key}-open`, `${about.label} 펼치기`), closePic = foldPic(`${key}-close`, `${about.label} 프로젝트 접기`);
@@ -282,29 +287,29 @@ for (const d of cfg.details) {
   }
   const id = slug(d.name), TOP = 68;
   // left: facts, tools and links; right: what was done; bottom: a screenshot. Everything is placed once on one big card...
-  const facts = [["유형", d.kind], ["역할", d.role], ["수상", d.award], ["저장소", d.repo ?? (d.links.length ? "" : "비공개")]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, 17.5, 278)]);
+  const facts = [["유형", d.kind], ["역할", d.role], ["수상", d.award], ["저장소", d.repo ?? (d.links.length ? "" : "비공개")]].filter(f => f[1]).map(([k, v]) => [k, wrap(v, F.body, 322)]);
   const parts = [], put = (x0, x1, y0, y1, draw) => parts.push({ x0, x1, y0, y1, draw }), line = (x, y, t, size, col, o) => put(x, x + width(t, size), y - size, y + 7, c => text(x, y, t, size, c[col], o));
   put(0, 1280, 0, TOP, c => `<path d="M2 ${TOP}V19A17 17 0 0 1 19 2H1261A17 17 0 0 1 1278 19V${TOP}Z" fill="${c.tile}"/><path d="M2 ${TOP}H1278" stroke="${c.border}" stroke-width="2"/>` +
-    sq(40, 28, 13, c.squares[3], 2) + text(63, 42, d.name, 21, c.text, { bold: 1 }) + text(63 + width(d.name, 21) + 18, 42, d.summary, 18, blend(c.dim, c.text, .55)) + text(1240, 42, d.period, 16.5, blend(c.dim, c.text, .55), { end: 1 }));
+    sq(40, 28, 13, c.squares[3], 2) + text(63, 42, d.name, F.head, c.text, { bold: 1 }) + text(63 + width(d.name, F.head) + 18, 42, d.summary, F.body, blend(c.dim, c.text, .55)) + text(1240, 42, d.period, F.small, blend(c.dim, c.text, .55), { end: 1 }));
   let y = TOP + 46;
-  for (const [k, lines] of facts) { line(40, y, k, 16, "accent", { bold: 1 }); for (const l of lines) { line(104, y, l, 17.5, "text"); y += 26; } y += 8; }
-  line(40, y + 4, "기술", 16, "accent", { bold: 1 }); y += 20;
+  for (const [k, lines] of facts) { line(40, y, k, F.body, "accent", { bold: 1 }); for (const l of lines) { line(112, y, l, F.body, "text"); y += 29; } y += 7; }
+  line(40, y + 4, "기술", F.body, "accent", { bold: 1 }); y += 20;
   let cx = 0;
-  for (const t of d.tech) { const w = width(t, 15) + 24; if (cx && cx + w > 350) { cx = 0; y += 35; }
-    const X = 40 + cx, Y = y; put(X, X + w, Y, Y + 27, c => `<rect x="${n1(X)}" y="${Y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(X + 12, Y + 19, t, 15, c.text)); cx += w + 8; }
+  for (const t of d.tech) { const w = width(t, F.tag) + 24; if (cx && cx + w > 390) { cx = 0; y += 35; }
+    const X = 40 + cx, Y = y; put(X, X + w, Y, Y + 27, c => `<rect x="${n1(X)}" y="${Y}" width="${n1(w)}" height="27" rx="7" fill="${c.squares[0]}"/>` + text(X + 12, Y + 19, t, F.tag, c.text)); cx += w + 8; }
   y += 27;
-  let ry = TOP + 82; const right = [];
-  line(452, TOP + 46, "프로젝트 상세", 16, "accent", { bold: 1 });
-  for (const lines of d.items.map(t => wrap(t, 18, 768))) { const Y = ry; put(452, 463, Y - 13, Y, c => sq(452, Y - 13, 11, c.squares[3], 2.5)); for (const l of lines) { line(476, ry, l, 18, "text"); right.push([ry - 18, ry + 7]); ry += 28; } ry += 9; }
-  ry -= 28;
+  let ry = TOP + 84; const right = [];
+  line(478, TOP + 46, "프로젝트 상세", F.body, "accent", { bold: 1 });
+  for (const lines of d.items.map(t => wrap(t, F.body, 742))) { const Y = ry; put(478, 489, Y - 13, Y, c => sq(478, Y - 13, 11, c.squares[3], 2.5)); for (const l of lines) { line(502, ry, l, F.body, "text"); right.push([ry - F.body, ry + 7]); ry += 30; } ry += 8; }
+  ry -= 30;
   const clear = v => { while (right.some(([a, b]) => v > a && v < b)) v++; return v; }; // a height that cuts through no line of text
   const cuts = [0]; // ...and then cut into rows
   if (d.links.length) { const a = clear(y + 14), b = clear(a + 92); cuts.push(a, b);
-    line(40, a + 18, "링크", 16, "accent", { bold: 1 });
-    d.links.forEach(([label], i) => { const X = i ? 224 : 40, W = 160; put(X, X + W, a + 32, a + 78, c => `<rect class="b" x="${X}" y="${a + 32}" width="${W}" height="46" rx="10" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon("github", n1(X + (W - 32 - width(label, 16.5)) / 2), a + 44, 22, c) + text(X + (W - 32 - width(label, 16.5)) / 2 + 32, a + 61, label, 16.5, c.text, { bold: 1 })); });
+    line(40, a + 18, "링크", F.body, "accent", { bold: 1 });
+    d.links.forEach(([label], i) => { const X = i ? 224 : 40, W = 160; put(X, X + W, a + 32, a + 78, c => `<rect class="b" x="${X}" y="${a + 32}" width="${W}" height="46" rx="10" fill="${c.tile}" stroke="${c.border}" stroke-width="2"/>` + icon("github", n1(X + (W - 32 - width(label, F.small)) / 2), a + 44, 22, c) + text(X + (W - 32 - width(label, F.small)) / 2 + 32, a + 61, label, F.small, c.text, { bold: 1 })); });
     y = b - 14; }
   const text_ = Math.max(y, ry); let H = Math.round(text_ + 36);
-  put(417, 419, TOP + 28, text_, c => `<path d="M418 ${TOP + 28}V${n1(text_)}" stroke="${c.border}" stroke-width="2"/>`);
+  put(447, 449, TOP + 28, text_, c => `<path d="M448 ${TOP + 28}V${n1(text_)}" stroke="${c.border}" stroke-width="2"/>`);
   if (d.shot) { const file = readFileSync(at(`./shots/${d.shot}`)), m = await sharp(file).metadata(), w = Math.round(Math.min(1200, m.width * 1.25, 690 * m.width / m.height)), h = Math.round(w * m.height / m.width), X = (1280 - w) / 2, Y = Math.round(text_ + 32);
     put(X, X + w, Y, Y + h, c => `<clipPath id="v"><rect class="b" x="${X}" y="${Y}" width="${w}" height="${h}" rx="12"/></clipPath><image x="${X}" y="${Y}" width="${w}" height="${h}" clip-path="url(#v)" preserveAspectRatio="none" href="data:image/webp;base64,${file.toString("base64")}"/><rect class="b" x="${X}" y="${Y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${c.border}" stroke-width="2"/>`);
     H = Y + h + 40; }
@@ -328,7 +333,7 @@ for (const d of cfg.details) {
 await close();
 // the close chevron is the open one upside down, so both nudge by the same amount; "open" is as big as on the project cards
 const chevron = c => `<path class="t" d="M632 25.7L640 33.3L648 25.7" fill="none" stroke="${c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-const word = (c, y, s) => text(640, y, s, 15.5, c.accent, { bold: 1, mid: 1 });
+const word = (c, y, s) => text(640, y, s, T.small, c.accent, { bold: 1, mid: 1 });
 // rounded like the head: the top runs off the picture
 const box = (c, hue) => `<rect x="1" y="-60" width="1278" height="${HINT + 59}" rx="18" fill="${c.card}" stroke="${hue}" stroke-width="2"/>`;
 await save("group-toggle", 1280, HINT, "펼치기 / 접기", base =>
@@ -341,13 +346,13 @@ await save("group-toggle", 1280, HINT, "펼치기 / 접기", base =>
 // 7 records
 const R = cfg.records;
 const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
-  [["education", 40], ["awards", 478], ["certificates", 930]].map(([k, x], g) => text(x, 92, k, 16, c.accent, { bold: 1 }) + R[k].map(([t, d], i) => pop(.2 + g * .3 + i * .2,
-    k === "certificates" ? text(x, 126 + i * 32, t, 18, c.text) + text(1240, 126 + i * 32, d, 15.5, c.dim, { end: 1 }) : text(x, 126 + i * 58, t, 18, c.text) + text(x, 149 + i * 58, d, 15.5, c.dim))).join("")).join(""));
+  [["education", 40], ["awards", 478], ["certificates", 930]].map(([k, x], g) => text(x, 92, k, T.body, c.accent, { bold: 1 }) + R[k].map(([t, d], i) => pop(.2 + g * .3 + i * .2,
+    k === "certificates" ? text(x, 126 + i * 32, t, T.body, c.text) + text(1240, 126 + i * 32, d, T.small, c.dim, { end: 1 }) : text(x, 126 + i * 58, t, T.body, c.text) + text(x, 149 + i * 58, d, T.small, c.dim))).join("")).join(""));
 // 8 links + footer
 const links = [];
-for (const [label, key, url] of cfg.links) links.push({ url, ...await save(`link-${label.toLowerCase().replace(/\W/g, "")}`, 300, 78, label, c => { const w = 26 + 14 + width(label, 20), x = (300 - w) / 2; return pop(.2, icon(key, n1(x), 26, 26, c) + text(x + 40, 46, label, 20, c.text, { bold: 1 })); }) });
-const footer = await save("footer", 1280, 132, "git push origin main: Everything up-to-date", c => text(40, 50, "$", 20, c.accent, { bold: 1 }) + text(64, 50, "git push origin main", 20, c.text, { bold: 1 }) +
-  Array.from({ length: 60 }, (_, i) => sq(40 + i * 20, 72, 16.5, c.squares[0], 3) + pop(.3 + i * .04, sq(40 + i * 20, 72, 16.5, c.squares[1 + Math.floor(i / 60 * 4)], 3))).join("") + pop(2.9, text(1238, 50, "Everything up-to-date", 18, c.dim, { end: 1 })));
+for (const [label, key, url] of cfg.links) links.push({ url, ...await save(`link-${label.toLowerCase().replace(/\W/g, "")}`, 300, 78, label, c => { const w = 26 + 14 + width(label, LT.head), x = (300 - w) / 2; return pop(.2, icon(key, n1(x), 26, 26, c) + text(x + 40, 46, label, LT.head, c.text, { bold: 1 })); }) });
+const footer = await save("footer", 1280, 132, "git push origin main: Everything up-to-date", c => text(40, 50, "$", T.head, c.accent, { bold: 1 }) + text(64, 50, "git push origin main", T.head, c.text, { bold: 1 }) +
+  Array.from({ length: 60 }, (_, i) => sq(40 + i * 20, 72, 16.5, c.squares[0], 3) + pop(.3 + i * .04, sq(40 + i * 20, 72, 16.5, c.squares[1 + Math.floor(i / 60 * 4)], 3))).join("") + pop(2.9, text(1238, 50, "Everything up-to-date", T.body, c.dim, { end: 1 })));
 
 // ---------- README ----------
 // GitHub always draws a triangle on <summary>. sub/sup make it tiny and slide the card over it, so only the card shows.
