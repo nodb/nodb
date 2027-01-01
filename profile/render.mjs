@@ -37,12 +37,12 @@ const REST = LOOP, blend = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(pars
 const WAVE_CSS = `.g{animation:g ${REST}s ease-in-out infinite both}
 @keyframes g{0%,${120 / REST}%,100%{fill:var(--b)}${48 / REST}%{fill:var(--g)}}
 @keyframes gs{0%,${120 / REST}%,100%{stroke:var(--b)}${48 / REST}%{stroke:var(--g)}}`;
-function wave(body, c, w, h, { delay = (x, y) => (x + y * 1.2) / (w + h * 1.2) * 2.4, glow = () => c.accent, still = () => false } = {}) {
+function wave(body, c, w, h, { delay = (x, y) => (x + y * 1.2) / (w + h * 1.2) * 2.4, glow = () => c.accent, tint = c.accent, shine = c.squares, still = () => false } = {}) {
   const dark = c === cfg.colors.dark, light = dark ? "#ffffff" : "#000000";
   const at = t => `animation-delay:${(LOOP * OUT + t).toFixed(2)}s`; // together with the photo and the name leaving
   return body.replace(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"([^>]*?) fill="(#\w{6})"/g, (m, x, y, rw, rh, rest, f) => {
     const tile = +rw === 141 && +rh === 134, /* a stack tile; a tag can be as wide, never as high */ empty = f === c.squares[0]; if (!tile && (+rw > 30 || +rh > 30)) return m;
-    const to = tile ? blend(f, c.accent, .3) : empty ? blend(f, c.accent, .28) : dark && c.squares.includes(f) ? blend(f, blend(c.squares[4], "#ffffff", .45), .85) : dark ? blend(f, "#ffffff", .62) : blend(f, "#ffffff", .5);
+    const to = tile ? blend(f, c.accent, .3) : empty ? blend(f, tint, .28) : dark && shine.includes(f) ? blend(f, blend(shine.at(-1), "#ffffff", .45), .85) : dark ? blend(f, "#ffffff", .62) : blend(f, "#ffffff", .5);
     return `${m} class="g" style="--b:${f};--g:${to};${at(delay(+x, +y))}"`;
   }).replace(/<text x="([\d.]+)" y="([\d.]+)" font-size="([\d.]+)" fill="(#\w{6})"([^>]*)>([^<]*)<\/text>/g, (m, x, y, size, f, attr, str) => {
     if (still(+x, +y, +size)) return m;
@@ -350,17 +350,18 @@ await save("group-toggle", 1280, HINT, "펼치기 / 접기", base =>
       `<g id="${key}-close">${box(c, hue(base))}<g transform="translate(0 49.9) scale(1 -1)">${chevron(c)}</g>${word(c, 45.4, "close")}</g>`; }).join(""),
   // each keeps its own colour
   () => ({ glow: () => undefined }), [0, 0, 1280, HINT], () => "");
-// 6b solved.ac: 60 squares, filled as far as the way to the next tier, all in the colour of the tier [light, dark]
+// 6b solved.ac: 60 squares, filled as far as the way to the next tier; squares, tier and their light in the colour of the tier [light, dark]
 const TIER = { Bronze: ["#A04F00", "#E08A3C"], Silver: ["#435F7A", "#9DB4CC"], Gold: ["#A86A00", "#F5B52E"], Platinum: ["#0ABA88", "#27E2A4"], Diamond: ["#0077B3", "#35C3FF"], Ruby: ["#D6004F", "#FF4F8B"] };
+const tierHue = c => TIER[ac.tier.split(" ")[0]][c === cfg.colors.dark ? 1 : 0];
+// from faint to strong, ending in the colour of the tier; on the light card by way of the bright one, to stay fresh
+const tierSteps = c => { const hue = tierHue(c), bright = tierHue(cfg.colors.dark); return c === cfg.colors.dark ? [.35, .55, .78, 1].map(t => blend(c.card, hue, t)) : [blend(c.card, bright, .45), blend(c.card, bright, .75), bright, hue]; };
 const acLine = `rating ${num(ac.rating)} · solved ${num(ac.solved)} · class ${ac.class}`, acNext = `${ac.progress}% to ${ac.next}`, acOn = Math.round(ac.progress * .6);
 const solved = await save("solved", 1280, 148, `solved.ac ${cfg.solved}: ${ac.tier}, ${acLine}, ${acNext}`, c => {
-  const dark = c === cfg.colors.dark, [deep, bright] = TIER[ac.tier.split(" ")[0]], hue = dark ? bright : deep;
-  // from faint to strong, ending in the colour of the title square and the texts; on the light card by way of the bright one, to stay fresh
-  const steps = dark ? [.35, .55, .78, 1].map(t => blend(c.card, hue, t)) : [blend(c.card, bright, .45), blend(c.card, bright, .75), bright, hue];
-  return head({ ...c, accent: hue }, "solved.ac", `whoami ${cfg.solved}`) + text(1238, 43, "open ->", T.small, hue, { bold: 1, end: 1 }) +
+  const hue = tierHue(c), steps = tierSteps(c);
+  return head(c, "solved.ac", `whoami ${cfg.solved}`) + text(1238, 43, "open ->", T.small, c.accent, { bold: 1, end: 1 }) +
     Array.from({ length: 60 }, (_, i) => sq(40 + i * 20, 68, 16.5, i < acOn ? steps[Math.floor(i / acOn * 4)] : c.squares[0], 3)).join("") +
     text(40, 119, ac.tier, T.body, hue, { bold: 1 }) + text(40 + width(ac.tier, T.body) + 20, 119, acLine, T.body, c.text) + text(1238, 119, acNext, T.small, c.dim, { end: 1 });
-});
+}, c => ({ tint: tierHue(cfg.colors.dark), shine: tierSteps(c), glow: (x, y) => y > 60 ? tierHue(c) : c.accent }));
 // 7 records
 const R = cfg.records;
 const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
