@@ -16,7 +16,9 @@ const width = (s, size) => [...s].reduce((w, c) => w + (wide(c) ? 1 : .6) * size
 const n1 = v => +v.toFixed(1);
 const GAP = 10; // space under each card
 const LOOP = 10; // seconds: build, hold, clear
-const LANG = { Java: "#b07219", Python: "#3572A5", JavaScript: "#f1e05a", "C++": "#f34b7d", C: "#8a8a8a", Dart: "#00B4AB", CMake: "#DA3434", CSS: "#663399", HTML: "#e34c26", TypeScript: "#3178c6", Kotlin: "#A97BFF", "C#": "#178600" };
+// [light, dark]. Our own bright colours, not GitHub's. The first seven are ordered so that neighbours in the chart also differ for colour-blind readers
+const LANG = { Java: ["#F2590D", "#FF7A1A"], JavaScript: ["#F5AE00", "#FFD23F"], Python: ["#1F74FF", "#3D8BFF"], CSS: ["#F0357A", "#FF5C93"], PLpgSQL: ["#00A3B8", "#12C2D9"], "C++": ["#7C3AED", "#8F5CFF"], C: ["#12A84A", "#2BD46A"],
+  Dart: ["#00A38A", "#1FD6B5"], CMake: ["#E5322D", "#FF5A52"], HTML: ["#E5322D", "#FF5A52"], TypeScript: ["#1F74FF", "#3D8BFF"], Kotlin: ["#B032E0", "#CF6BFF"], "C#": ["#5E9E00", "#9BE03A"], Jinja: ["#B032E0", "#CF6BFF"], Other: ["#AEBBD0", "#56657F"] };
 
 // ---------- drawing helpers ----------
 const text = (x, y, s, size, fill, { bold, end, mid } = {}) =>
@@ -194,7 +196,7 @@ let top = ls.slice(0, 7).map(([k, v]) => [k, v / sum * 100]); if (ls.length > 7)
 let left = 100 - top.reduce((a, t) => a + Math.floor(t[1]), 0);
 const extra = new Set([...top].sort((a, b) => b[1] % 1 - a[1] % 1).slice(0, left).map(t => t[0])); top = top.map(([k, v]) => [k, Math.floor(v) + extra.has(k)]);
 const languages = await save("languages", 635, 400, "Languages: " + top.map(t => `${t[0]} ${t[1]}%`).join(", "), c => {
-  const col = k => LANG[k] ?? c.dim, cells = top.flatMap(([k, v]) => Array(v).fill(col(k)));
+  const col = k => (LANG[k] ?? LANG.Other)[c === cfg.colors.dark ? 1 : 0], cells = top.flatMap(([k, v]) => Array(v).fill(col(k)));
   return head(c, "languages", "1 square = 1%") + cells.map((f, i) => sq(42 + i % 10 * 29, 80 + Math.floor(i / 10) * 29, 25, c.squares[0], 5) + pop(.1 + i * .025, sq(42 + i % 10 * 29, 80 + Math.floor(i / 10) * 29, 25, f, 5))).join("") +
     top.map(([k, v], i) => pop(.3 + i * .25, sq(362, 86 + i * 34, 15, col(k), 3) + text(388, 100 + i * 34, k, 18, c.text) + text(595, 100 + i * 34, v + "%", 18, c.dim, { end: 1 }))).join("") +
     (cfg.hideLanguages.length ? text(362, 372, "* 노트북 파일 제외", 14, c.dim) : "");
