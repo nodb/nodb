@@ -21,11 +21,11 @@
     ] }
   ],
   "stack": [
-    { "label": "주력", "items": [
+    { "label": "core", "items": [
       ["Java", "openjdk"], ["Spring Boot", "springboot"], ["Security", "springsecurity"], ["JPA", "hibernate"],
       ["Oracle", "db"], ["MySQL", "mysql"], ["Redis", "redis"], ["Python", "python"]
     ] },
-    { "label": "경험", "items": [
+    { "label": "familiar", "items": [
       ["FastAPI", "fastapi"], ["TensorFlow", "tensorflow"], ["OpenCV", "opencv"], ["JavaScript", "javascript"],
       ["TypeScript", "typescript"], ["React", "react"], ["Vue.js", "vuedotjs"], ["Flutter", "flutter"]
     ] }

@@ -253,14 +253,14 @@ const groupParts = async (about, count, group) => {
   // Two <details> of one name, so exactly one is open. The inner one holds the closed card (head and "open") and starts open;
   // it sits in the outer summary, so a click opens the group, which closes the inner one and takes "open" away with it.
   // "close" is a link into the closed card: following it reopens that card, which closes the group, and scrolls there.
-  // "open" is also a link, to the top of the group: it opens the group and changes the address, so that the next "close"
+  // The closed head and "open" are both links to the top of the group: a click opens the group and changes the address, so that the next "close"
   // has somewhere new to go (following the same address twice leaves the card under GitHub's top bar).
   // The nested <samp> shrink the summaries' triangles to nothing, and the outermost <sub>/<sup> set the gaps between
   // the cards: a <sub> moves a group down a little, a <sup> up.
   const [open, shut] = nest([...(SHIFT[key] ?? SHIFT.ssafy), ...SHRINK]);
-  const to = `<a href="#user-content-${key}-card">`;
+  const to = `<a href="#user-content-${key}-card">`, from = `<a href="#user-content-${key}-list">`;
   return {
-    head: `<div align="center">${open}<details name="${key}"><summary>\n<details name="${key}" open><summary></summary><a id="${key}-card"></a>${pic(headPic, "100%", "top")}<br><a href="#user-content-${key}-list">${pic(hintPic, "100%", "top")}</a></details>\n</summary>\n<a id="${key}-list"></a>${to}${pic(headPic, "100%", "top")}</a>`,
+    head: `<div align="center">${open}<details name="${key}"><summary>\n<details name="${key}" open><summary></summary><a id="${key}-card"></a>${from}${pic(headPic, "100%", "top")}</a><br>${from}${pic(hintPic, "100%", "top")}</a></details>\n</summary>\n<a id="${key}-list"></a>${to}${pic(headPic, "100%", "top")}</a>`,
     tail: `${to}${pic(closePic, "100%", "top")}</a></details>${shut}</div>`,
   };
 };
