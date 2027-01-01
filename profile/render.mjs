@@ -1,4 +1,4 @@
-// config.json + github.json + avatar.png -> cards/*.svg and ../README.md
+// config.json + github.json + solved.json + avatar.png -> cards/*.svg and ../README.md
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
@@ -6,7 +6,7 @@ import subsetFont from "subset-font";
 import * as icons from "simple-icons";
 
 const at = p => new URL(p, import.meta.url);
-const cfg = JSON.parse(readFileSync(at("./config.json"))), gh = JSON.parse(readFileSync(at("./github.json")));
+const cfg = JSON.parse(readFileSync(at("./config.json"))), gh = JSON.parse(readFileSync(at("./github.json"))), ac = JSON.parse(readFileSync(at("./solved.json")));
 const font = (pkg, f) => readFileSync(at(`./node_modules/@fontsource/${pkg}/files/${pkg}-${f}-normal.woff2`));
 const FONTS = [["J", 500, font("jetbrains-mono", "latin-500")], ["J", 800, font("jetbrains-mono", "latin-800")],
   ["K", 500, font("nanum-gothic-coding", "korean-400")], ["K", 800, font("nanum-gothic-coding", "korean-700")]];
@@ -25,7 +25,7 @@ const T = { title: 25, number: 22, head: 21, body: 19.5, small: 17, tag: 15 };
 // Cards drawn at another scale enlarge them, so that a role looks the same size on the page everywhere
 const scaled = k => Object.fromEntries(Object.entries(T).map(([role, size]) => [role, +(size * k).toFixed(2)]));
 const M = 28, OW = 1280 + M * 2; // the framed project cards: 1336 units across the same width
-const F = scaled(OW / 1280), LT = scaled(300 / (1280 * .23)); // ...and the link buttons: 300 units across 23 %
+const F = scaled(OW / 1280);
 
 // ---------- drawing helpers ----------
 const text = (x, y, s, size, fill, { bold, end, mid } = {}) =>
@@ -88,7 +88,6 @@ ${body}
 const icon = (key, x, y, size, c) => {
   const s = size / 24, line = d => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${c.accent}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
   if (key === "db") return line('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.700 3.600 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>');
-  if (key === "code") return line('<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/>');
   const i = icons["si" + key[0].toUpperCase() + key.slice(1)];
   const lum = [0, 2, 4].map(k => parseInt(i.hex.slice(k, k + 2), 16)).reduce((a, v, k) => a + v * [.3, .59, .11][k], 0);
   const onDark = c.card === cfg.colors.dark.card, fill = (onDark && lum < 70) || (!onDark && lum > 185) ? c.text : "#" + i.hex;
@@ -351,32 +350,35 @@ await save("group-toggle", 1280, HINT, "펼치기 / 접기", base =>
       `<g id="${key}-close">${box(c, hue(base))}<g transform="translate(0 49.9) scale(1 -1)">${chevron(c)}</g>${word(c, 45.4, "close")}</g>`; }).join(""),
   // each keeps its own colour
   () => ({ glow: () => undefined }), [0, 0, 1280, HINT], () => "");
+// 6b solved.ac: 60 squares, filled as far as the way to the next tier, all in the colour of the tier [light, dark]
+const TIER = { Bronze: ["#A04F00", "#E08A3C"], Silver: ["#435F7A", "#9DB4CC"], Gold: ["#A86A00", "#F5B52E"], Platinum: ["#0ABA88", "#27E2A4"], Diamond: ["#0077B3", "#35C3FF"], Ruby: ["#D6004F", "#FF4F8B"] };
+const acLine = `rating ${num(ac.rating)} · solved ${num(ac.solved)} · class ${ac.class}`, acNext = `${ac.progress}% to ${ac.next}`, acOn = Math.round(ac.progress * .6);
+const solved = await save("solved", 1280, 148, `solved.ac ${cfg.solved}: ${ac.tier}, ${acLine}, ${acNext}`, c => {
+  const dark = c === cfg.colors.dark, [deep, bright] = TIER[ac.tier.split(" ")[0]], hue = dark ? bright : deep;
+  // from faint to strong, ending in the colour of the title square and the texts; on the light card by way of the bright one, to stay fresh
+  const steps = dark ? [.35, .55, .78, 1].map(t => blend(c.card, hue, t)) : [blend(c.card, bright, .45), blend(c.card, bright, .75), bright, hue];
+  return head({ ...c, accent: hue }, "solved.ac", `whoami ${cfg.solved}`) + text(1238, 43, "open ->", T.small, hue, { bold: 1, end: 1 }) +
+    Array.from({ length: 60 }, (_, i) => sq(40 + i * 20, 68, 16.5, i < acOn ? steps[Math.floor(i / acOn * 4)] : c.squares[0], 3)).join("") +
+    text(40, 119, ac.tier, T.body, hue, { bold: 1 }) + text(40 + width(ac.tier, T.body) + 20, 119, acLine, T.body, c.text) + text(1238, 119, acNext, T.small, c.dim, { end: 1 });
+});
 // 7 records
 const R = cfg.records;
 const records = await save("records", 1280, Math.max(126 + 58 * Math.max(R.education.length, R.awards.length), 126 + 32 * R.certificates.length + 18), Object.values(R).flat().map(r => r.filter(Boolean).join(" ")).join(", "), c => head(c, "records", "cat education awards certificates") +
   [["education", 40], ["awards", 478], ["certificates", 930]].map(([k, x], g) => text(x, 92, k, T.body, c.accent, { bold: 1 }) + R[k].map(([t, d], i) => pop(.2 + g * .3 + i * .2,
     k === "certificates" ? text(x, 126 + i * 32, t, T.body, c.text) + text(1240, 126 + i * 32, d, T.small, c.dim, { end: 1 }) : text(x, 126 + i * 58, t, T.body, c.text) + text(x, 149 + i * 58, d, T.small, c.dim))).join("")).join(""));
-// 8 links
-const links = [];
-for (const [label, key, url] of cfg.links) links.push({ url, ...await save(`link-${label.toLowerCase().replace(/\W/g, "")}`, 300, 78, label, c => { const w = 26 + 14 + width(label, LT.head), x = (300 - w) / 2; return pop(.2, icon(key, n1(x), 26, 26, c) + text(x + 40, 46, label, LT.head, c.text, { bold: 1 })); }) });
 
 // ---------- README ----------
 // GitHub always draws a triangle on <summary>. sub/sup make it tiny and slide the card over it, so only the card shows.
 const pairs = []; for (let i = 0; i < projects.length; i += 2) pairs.push(projects.slice(i, i + 2).map(p => link(p, p.link, "50%", "top")).join(""));
-const lift = nest(times(2, "sup"));
 writeFileSync(at("../README.md"), `<!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
 <div align="center">
 ${[header, about, stack].map(c => pic(c, "100%")).join("\n")}
 ${pic(stats, "50%")}${pic(languages, "50%")}
+${link(solved, `https://solved.ac/profile/${cfg.solved}`, "100%")}
 ${pic(records, "100%")}
 ${pairs.join("\n")}
 </div>
 
 ${details.join("\n")}
-
-<div align="center">${space(24)}</div>
-<p align="center">
-${links.map(l => lift[0] + link(l, l.url, "23%") + lift[1]).join("\n")}
-</p>
 `);
 console.log("Cards and README written.");

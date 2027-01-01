@@ -1,5 +1,6 @@
 {
   "username": "nodb",
+  "solved": "nodb",
   "name": "NODB",
   "role": "수신 계정계를 만드는 Back-End 개발자",
   "location": "교보SBI저축은행 · Seoul, South Korea",
@@ -198,10 +199,6 @@
     "awards": [["SSAFY 공통 프로젝트 우수상 1등", "2025.08"], ["핀테크 지식재산 퀴즈 경진대회 IT분야 동상", "2024.12"]],
     "certificates": [["정보처리기사", "2024.06"], ["SQLD", "2025.04"], ["삼성 SW 역량테스트 A형", ""]]
   },
-  "links": [
-    ["GitHub", "github", "https://github.com/nodb?tab=repositories"],
-    ["solved.ac", "code", "https://solved.ac/profile/nodb"]
-  ],
   "colors": {
     "light": { "branches": ["#00A3D1", "#00B34A", "#FF6A00"], "branchBand": ["#C9EFFB", "#C6F2D6", "#FFE0C7"], "name": ["#E8590C", "#F59A23", "#F2C14E", "#5DB9A8", "#1FA3B8"], "card": "#F4F7FB", "border": "#D1D9E6", "text": "#0D1521", "dim": "#586374", "accent": "#0F61E6", "tile": "#E9EDF4",
       "squares": ["#DFE4EC", "#A8CBFF", "#4F95FF", "#0F61E6", "#0A3DB0"],
