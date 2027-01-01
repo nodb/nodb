@@ -266,15 +266,17 @@ const groupParts = async (about, count, group) => {
   // Every button is a link into the state it shows, which opens that state and closes the other:
   // - the closed head, "open" and the open head lead to an <rp>. It is never drawn, so there is nowhere to scroll to and the page stays put.
   //   Their addresses spell "-" as %2D: the browser still finds the <rp>, but GitHub's own script does not and leaves out its 72 px for the top bar
-  // - "close" at the bottom leads to the closed card itself, so the page moves up to it
+  // - "close" at the bottom leads to a word just above the closed title. Browsers bring a word found by "#:~:text=" to the middle of the
+  //   screen, where a plain link would put it at the very top. The word is far too small to see, and the spacer after it is 1 px shorter to
+  //   make up for its line. GitHub keeps such a link only as a full address. Browsers without this feature go to the card itself
   // They must all be links: each click changes the address, so that the next "close" has somewhere new to go (following the same address
   // twice leaves the card under GitHub's top bar).
   // The nested <samp> shrink the summaries' triangles to nothing.
   // The closed head carries the id itself: it floats, so an anchor in front of it would stay behind, higher up.
-  const [open, shut] = nest(SHRINK);
-  const to = `<a href="#user-content-${key}-card">`, from = `<a href="#user-content-${key}%2Dlist">`, fold = `<a href="#user-content-${key}%2Dfold">`;
+  const [open, shut] = nest(SHRINK), [tiny, normal] = nest(times(16, "samp"));
+  const to = `<a href="https://github.com/nodb#user-content-${key}%2Dcard:~:text=${key}title">`, from = `<a href="#user-content-${key}%2Dlist">`, fold = `<a href="#user-content-${key}%2Dfold">`;
   return {
-    head: `<div align="center">${open}<details name="${key}"><summary>\n<details name="${key}" open><summary></summary><rp id="${key}-fold"></rp>${from}${space(16)}</a>${from}${pic(headPic, "100%", "left", ` id="${key}-card"`)}</a>${from}${pic(hintPic, "100%", "left")}</a></details>\n</summary>\n<rp id="${key}-list"></rp>${fold}${pic(headPic, "100%", "top")}</a>`,
+    head: `<div align="center">${open}<details name="${key}"><summary>\n<details name="${key}" open><summary></summary><rp id="${key}-fold"></rp>${tiny}${key}title${normal}${from}${space(15)}</a>${from}${pic(headPic, "100%", "left", ` id="${key}-card"`)}</a>${from}${pic(hintPic, "100%", "left")}</a></details>\n</summary>\n<rp id="${key}-list"></rp>${fold}${pic(headPic, "100%", "top")}</a>`,
     tail: `${to}${pic(closePic, "100%", "left")}</a></details>${shut}</div>`,
   };
 };
