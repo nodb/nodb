@@ -247,7 +247,7 @@ const times = (n, ...tags) => Array.from({ length: n }, () => tags).flat();
 // - the closed card starts with a transparent picture of the same height, so both states begin 16 px down
 // - the pictures at the end of each state float (align="left"): what follows starts right below them, and the margins disappear behind
 for (const mode of ["light", "dark"]) writeFileSync(at(`./cards/space-${mode}.svg`), '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"/>\n');
-const space = h => pic({ name: "space", label: "" }, "100%", "left", ` height="${h}"`);
+const space = (h, w = "100%") => pic({ name: "space", label: "" }, w, "left", ` height="${h}"`);
 const SHRINK = times(20, "samp");
 
 // the cards of one affiliation sit inside one big card: a head, side edges drawn by every card piece, and a bottom
@@ -271,12 +271,15 @@ const groupParts = async (about, count, group) => {
   //   make up for its line. GitHub keeps such a link only as a full address. Browsers without this feature go to the card itself
   // They must all be links: each click changes the address, so that the next "close" has somewhere new to go (following the same address
   // twice leaves the card under GitHub's top bar).
-  // The nested <samp> shrink the summaries' triangles to nothing.
+  // The nested <samp> shrink the summaries' triangles to nothing, but each <summary> still leaves a row 1 px high. A click there only closes
+  // the card that is open and opens no other, so the whole group vanished. `cover`, a transparent link, lies over the row, and tabindex keeps
+  // the keyboard away from it. It is 92 % wide because the triangle still takes about 20 px: a wider one drops below the row and adds a gap.
   // The closed head carries the id itself: it floats, so an anchor in front of it would stay behind, higher up.
   const [open, shut] = nest(SHRINK), [tiny, normal] = nest(times(16, "samp"));
   const to = `<a href="https://github.com/nodb#user-content-${key}%2Dcard:~:text=${key}title">`, from = `<a href="#user-content-${key}%2Dlist">`, fold = `<a href="#user-content-${key}%2Dfold">`;
+  const cover = `<summary tabindex="-1"><a href="#user-content-${key}%2Dlist" tabindex="-1">${space(1, "92%")}</a>`;
   return {
-    head: `<div align="center">${open}<details name="${key}"><summary>\n<details name="${key}" open><summary></summary><rp id="${key}-fold"></rp>${tiny}${key}title${normal}${from}${space(15)}</a>${from}${pic(headPic, "100%", "left", ` id="${key}-card"`)}</a>${from}${pic(hintPic, "100%", "left")}</a></details>\n</summary>\n<rp id="${key}-list"></rp>${fold}${pic(headPic, "100%", "top")}</a>`,
+    head: `<div align="center">${open}<details name="${key}">${cover}\n<details name="${key}" open>${cover}</summary><rp id="${key}-fold"></rp>${tiny}${key}title${normal}${from}${space(15)}</a>${from}${pic(headPic, "100%", "left", ` id="${key}-card"`)}</a>${from}${pic(hintPic, "100%", "left")}</a></details>\n</summary>\n<rp id="${key}-list"></rp>${fold}${pic(headPic, "100%", "top")}</a>`,
     tail: `${to}${pic(closePic, "100%", "left")}</a></details>${shut}</div>`,
   };
 };
